@@ -928,28 +928,9 @@ absence, yes?  How fare you upon your quest for the Amulet?"]],
    },
    Kni = {
       assignquest = {
-         synopsis = "[Pass through %i to reach %n.  Destroy %ni and return with %o.]",
+         synopsis = "[Pass through the marshes, slay %n, and bring Princess Isabel home.]",
          output = "text",
-         text = [["Ah, %p.  Thou art truly ready, as no %c before thee hath
-been.  Hear now Our words:
-
-"As thou noticed as thou approached %H, a great battle hath
-been fought recently in these fields.  Know thou that Merlin himself
-came to aid Us here as We battled the foul %n.  In the midst of that
-battle, %n struck Merlin a great blow, felling him.  Then, as Our
-forces were pressed back, %n stole %o.
-
-"We eventually turned the tide, but lost many %cP in doing so.
-Merlin was taken off by his apprentice, but hath not recovered.  We have
-been told that so long as %n possesseth %o,
-Merlin will not regain his health.
-
-"We hereby charge thee with this most important of duties:
-
-"Go forth from this place, to the fens, and there thou wilt find
-%i.  From there, thou must track down %n.  Destroy the
-beast, and return to Us %o.  Only then can
-We restore Merlin to health."]],
+         text = [["Thou art proven in battle, %p. Go down by the path at the south of my lands, where the Captain of my Guards keepeth the way. Pass through the poisoned marshes, slay the dragon Ixoth, and bring my daughter home. The Lord go with thee."]],
       },
       badalign = {
          synopsis = "[Go and do penance.  Return when you are truly %a.]",
@@ -961,13 +942,7 @@ pure mayst thou return hence."]],
       badlevel = {
          synopsis = "[You are not prepared to face %n.  Return when you are %Ra.]",
          output = "text",
-         text = [["Verily, %p, thou hast done well.  That thou hast survived thus
-far is a credit to thy valor, but thou art yet unprepared for
-the demands required as Our Champion.  %rA, no matter how
-pure, could never hope to defeat the foul %n.
-
-"Journey forth from this place, and hone thy skills.  Return to
-Our presence when thou hast attained the noble title of %R."]],
+         text = [["Yet thou art young in battle, %p, and the marshes would swallow thee. Go forth and gain experience, and grow in strength. When thou art proven, return to me, and I will send thee to deliver my daughter."]],
       },
       discourage = {
          "\"A mere %r can never withstand me!\"",
@@ -982,16 +957,7 @@ Our presence when thou hast attained the noble title of %R."]],
          "\"Call upon thy precious %d, %p.  It shall not avail thee.\"",
       },
       encourage = {
-         "\"Remember, %p, follow always the path of %d.\"",
-         "\"Though %n is verily a mighty foe, We have confidence in thy victory.\"",
-         "\"Beware, for %n hath surrounded %niself with hordes of foul creatures.\"",
-         "\"Great treasure, 'tis said, is hoarded in the lair of %n.\"",
-         "\"If thou possessest %o, %p, %ns magic shall therewith be thwarted.\"",
-         "\"The gates of %i are guarded by forces unseen, %p. Go carefully.\"",
-         "\"Return %o to Us quickly, %p.\"",
-         "\"Destroy %n, %p, else %H shall surely fall.\"",
-         "\"Call upon %d when thou art in need.\"",
-         "\"To find %i, thou must keep thy heart pure.\"",
+         "\"Isabel is yet in the dragon's keeping. Delay not, %p; the Lord go with thee.\"",
       },
       firsttime = {
          synopsis = "[Signs of battle include long gouges in the walls of %H.]",
@@ -1040,8 +1006,8 @@ a long sleep.]],
          text = [["Thou hast succeeded, We see, %p!  Now thou art commanded to take
 the Amulet to be sacrificed to %d in the Plane of Heaven.
 
-"Merlin hath counseled Us that thou must travel always upwards through
-the Planes of the Elements, to achieve this goal.
+"Travel always upwards through the Planes of the Elements, to achieve
+this goal.
 
 "Go with %d, %p."]],
       },
@@ -1058,11 +1024,15 @@ defiantly curses you and %l:
 to the ground and dies in a pool of %nj own blood.]],
       },
       leader_first = {
-         synopsis = "[%lC checks whether you are ready for a great undertaking.]",
+         synopsis = "[King Constantine tells of Silene, Ixoth, and Princess Isabel.]",
          output = "text",
-         text = [["Ah, %p.  We see thou hast received Our summons.
-We are in dire need of thy prowess.  But first, We must needs
-decide if thou art ready for this great undertaking."]],
+         text = [["Hear me, %p. In the days of my youth the land of Silene was green and fair, and her brooks ran clear.
+
+But there came up out of the marshes a great red dragon, whose name is Ixoth. His breath poisoned the waters, and the pastures withered, and the flocks and herds died in the fields. My people fled from the villages, and the land was laid waste.
+
+Then, upon a day of mourning, the beast came even unto my castle and carried away my daughter, the princess Isabel, fairest of all the maidens of Silene. He bore her into his cave beyond the poisoned marshes, and no knight who went after her hath returned.
+
+Many days have I fasted and prayed that the Lord would send a deliverer. And now thou art come. Blessed be the Lord, for I believe He hath sent thee."]],
       },
       leader_last = {
          synopsis = "[You are a disgrace as %ca.]",
@@ -1108,19 +1078,9 @@ puny %r.  Thou wilt die in agony!"]],
          text = "Once again you stand in the shadows of %H.",
       },
       offeredit = {
-         synopsis = "[%oC is yours now.  It will aid in your search for the Amulet.]",
+         synopsis = "[Go into the treasury and take the great Lamp of God's Word.]",
          output = "text",
-         text = [[As you approach %l, %lh beams at you and says:
-
-    "Well done!  Thou art truly the Champion of %H.  We
-    have received word that Merlin is recovering, and shall soon
-    rejoin Us.
-
-    "He hath instructed Us that thou art now to be the guardian of
-    %o.  He feeleth that thou mayst have need of
-    its powers in thine adventures.  It is Our wish that thou keepest
-    %o with thee as thou searchest for the fabled
-    Amulet of Yendor."]],
+         text = [["My daughter is restored to me! The Lord hath heard my prayer and sent thee, %p. In my prayers I have sensed a great destiny for thee. Go into the treasury and take the great Lamp of God's Word; let it guide thee in the way thou must go."]],
       },
       offeredit2 = {
          synopsis = "[You are the keeper of %o.  Return to %Z and find the Amulet.]",
