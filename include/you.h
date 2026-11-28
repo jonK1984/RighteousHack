@@ -94,6 +94,7 @@ struct u_event {
     Bitfield(peter_renewed, 1);     /* Peter renewed power after the Good Ground */
     Bitfield(bog_ridden, 1);        /* a steed has carried the hero onto bog */
     Bitfield(knight_stalls, 4);     /* bit i: Knight stable stall i paid */
+    Bitfield(knight_married, 1);    /* Knight married Princess Isabel */
     /* These bits sit in the word hinnom_fallen already opened.
        The struct does not grow. EDITLEVEL stays 20. */
 };

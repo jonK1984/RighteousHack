@@ -4072,6 +4072,15 @@
         M2_NOPOLY | M2_HUMAN | M2_PEACEFUL | M2_MALE,
         M3_WAITFORU | M3_INFRAVISIBLE,
         5, CLR_BROWN, SHEPHERD),
+    /* Knight's quest: Princess Isabel of Silene. */
+    MON(NAM("princess"), S_HUMAN,
+        LVL(12, 12, 10, 0, 0), (G_NOGEN | G_NOCORPSE),
+        A(NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+        SIZ(WT_HUMAN, 400, MS_HUMANOID, MZ_HUMAN), 0, 0,
+        M1_HUMANOID | M1_OMNIVORE,
+        M2_NOPOLY | M2_HUMAN | M2_PEACEFUL | M2_FEMALE | M2_STRONG,
+        M3_WAITFORU | M3_INFRAVISIBLE,
+        14, CLR_BRIGHT_MAGENTA, PRINCESS),
 
     /*
      * mons_init() in monst.c adds a terminator here, mons[NUMMONS].

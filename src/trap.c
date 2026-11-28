@@ -3762,7 +3762,7 @@ mintrap(struct monst *mtmp, unsigned mintrapflags)
     struct permonst *mptr = mtmp->data;
     int trap_result = Trap_Effect_Finished;
 
-    if (peter_unhurt(mtmp))
+    if (peter_unhurt(mtmp) || knight_isabel_unhurt(mtmp))
         return Trap_Effect_Finished;
 
     if (!trap) {

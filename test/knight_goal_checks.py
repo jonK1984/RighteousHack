@@ -25,12 +25,13 @@ class KnightGoalLevelTests(unittest.TestCase):
             'des.monster({ id = "Ixoth", x=50, y=06, peaceful=0 })', goal
         )
         m = re.search(
-            r'des\.monster\(\{\s*id\s*=\s*"prisoner",\s*name\s*=\s*"Princess Isabel",'
+            r'des\.monster\(\{\s*id\s*=\s*"princess",\s*name\s*=\s*"Princess Isabel",'
             r'\s*x\s*=\s*(\d+),\s*y\s*=\s*(\d+),\s*peaceful\s*=\s*1,'
             r'\s*waiting\s*=\s*1,\s*female\s*=\s*true\s*\}\)',
             goal,
         )
         self.assertIsNotNone(m, "Princess Isabel monster entry missing or malformed")
+        self.assertNotIn('"prisoner"', goal)
         ix, iy = int(m.group(1)), int(m.group(2))
         mm = re.search(r"des\.map\(\[\[\n(.*?)\n\]\]\)", goal, re.S)
         self.assertIsNotNone(mm)
@@ -38,13 +39,14 @@ class KnightGoalLevelTests(unittest.TestCase):
         self.assertEqual(len(rows), 20)
         self.assertEqual(rows[iy][ix], ".", f"Isabel spot ({ix},{iy}) is not floor")
 
-    def test_isabel_displayed_without_prisoner_prefix(self):
+    def test_isabel_displayed_as_princess_never_prisoner(self):
         dn = read("src/do_name.c")
         self.assertIn(
-            'mtmp->data == &mons[PM_PRISONER] && has_mgivenname(mtmp)\n'
+            'mtmp->data == &mons[PM_PRINCESS] && has_mgivenname(mtmp)\n'
             '               && !strcmp(MGIVENNAME(mtmp), "Princess Isabel")',
             dn,
         )
+        self.assertNotIn("PM_PRISONER", dn)
 
     def test_ixoth_blackout_taunt_verbatim_from_spec(self):
         spec = read("doc/knight-quest-spec.md")

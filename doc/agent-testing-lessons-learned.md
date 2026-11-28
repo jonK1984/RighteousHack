@@ -18,6 +18,7 @@ Every coding agent must read this before testing and follow every rule. REPORT a
 7. Check #ride success with "Ride" on the status line or "You mount", not "mount" (the prophet prompt says "Force the mount to succeed?").
 8. #anoint with object detection shows a scripture --More-- before drawing objects; clear it first.
 9. Kni-strt is noteleport: #prolevelport by number from there fails ("A mysterious force prevents you from taking the broad way."). Use #prolevelport -> ? -> another quest level (e.g. Kni-loca) first; numbers inside The Quest are relative dlevels.
+10. Farlook in PTY tests: in farlook, `.` describes a square and EXITS farlook, `;` describes without exiting, `m` does not cycle monsters (`M` jumps to the next visible monster). An amulet of ESP shows distant monsters only while also wearing a blindfold. Fix: wish for and put on (P) both an amulet of ESP and a blindfold, dismiss the one-time farlook Tip, then use `M;` inside farlook.
 
 ## Static checks
 - Run all `test/*_checks.py`; each should finish in seconds. Wrap long runs in `timeout`.

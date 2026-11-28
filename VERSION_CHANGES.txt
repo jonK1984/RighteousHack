@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+The Knight quest now adds the dedicated human female 'princess' monster species for Princess Isabel (unkillable; becomes a tame follower on #chat after Ixoth dies), places King Constantine and the sealed treasury holding the Lamp of God's Word in Silene (opened when Isabel is brought home to complete the quest), and implements the post-quest marriage Easter egg including the married attack refusal line.
+
+2026-11-28
 The Knight quest goal level (Cave of the Dragon) now places Princess Isabel in Ixoth's cave alongside Ixoth and the riding blanket of the heavenly host, and shows Ixoth's blackout taunt screen on first entering the goal level.
 
 2026-11-28

@@ -1100,6 +1100,11 @@ mdamagem(
             peter_hero_rebuke();
         return M_ATTK_HIT;
     }
+    if (knight_isabel_unhurt(mdef)) {
+        if (gv.vis)
+            pline("%s is unharmed.", Monnam(mdef));
+        return M_ATTK_HIT;
+    }
 
     if (!mhm.damage)
         return mhm.hitflags;
@@ -1198,9 +1203,9 @@ mon_poly(struct monst *magr, struct monst *mdef, int dmg)
                 pline("%s shudders!", Before);
 
             dmg += (mdef->mhpmax + 1) / 2;
-            if (!peter_unhurt(mdef))
+            if (!peter_unhurt(mdef) && !knight_isabel_unhurt(mdef))
                 mdef->mhp -= dmg;
-            else if (magr == &gy.youmonst)
+            else if (is_peter(mdef) && magr == &gy.youmonst)
                 peter_hero_rebuke();
             moloch_hold_line(mdef);
             dmg = 0;

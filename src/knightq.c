@@ -79,6 +79,10 @@ staticfn int guard_at_post(coordxy, coordxy);
 staticfn void captain_step_aside(struct monst *);
 staticfn int knight_shop_kind(struct mkroom *);
 staticfn int knight_shk_kind(struct monst *);
+staticfn struct monst *knight_find_isabel(void);
+staticfn void knight_open_treasury(void);
+staticfn void knight_isabel_follow(struct monst *);
+staticfn boolean knight_isabel_chat(struct monst *);
 
 boolean
 knight_home_here(void)
@@ -161,11 +165,45 @@ knight_is_captain(struct monst *mtmp)
 }
 
 boolean
+knight_is_isabel(struct monst *mtmp)
+{
+    return (boolean) (mtmp && mtmp->data == &mons[PM_PRINCESS]
+                      && has_mgivenname(mtmp)
+                      && !strcmp(MGIVENNAME(mtmp), "Princess Isabel"));
+}
+
+boolean
+knight_is_king(struct monst *mtmp)
+{
+    return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
+                      && mtmp->data == &mons[PM_KING_ARTHUR]
+                      && has_mgivenname(mtmp)
+                      && !strcmp(MGIVENNAME(mtmp), "King Constantine"));
+}
+
+boolean
+knight_isabel_unhurt(struct monst *mtmp)
+{
+    if (!knight_is_isabel(mtmp))
+        return FALSE;
+    if (mtmp->mhpmax < 200)
+        mtmp->mhpmax = 200;
+    mtmp->mhp = mtmp->mhpmax;
+    mtmp->mpeaceful = 1;
+    mtmp->mtrapped = 0;
+    if (mtmp->mtame && has_edog(mtmp))
+        EDOG(mtmp)->hungrytime = svm.moves + 5000L;
+    return TRUE;
+}
+
+boolean
 knight_holds_post(struct monst *mtmp)
 {
     return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
                       && mtmp->mpeaceful
-                      && (knight_is_guard(mtmp) || knight_is_captain(mtmp)));
+                      && (knight_is_guard(mtmp) || knight_is_captain(mtmp)
+                          || knight_is_king(mtmp)
+                          || (knight_is_isabel(mtmp) && u.uevent.qcompleted)));
 }
 
 staticfn int
@@ -223,11 +261,144 @@ knight_home_setup(void)
     }
 }
 
+staticfn struct monst *
+knight_find_isabel(void)
+{
+    struct monst *mtmp;
+
+    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+        if (knight_is_isabel(mtmp) && !DEADMONSTER(mtmp))
+            return mtmp;
+    return (struct monst *) 0;
+}
+
+staticfn void
+knight_open_treasury(void)
+{
+    struct obj *otmp;
+    coordxy dx = KX(67), dy = 9;
+
+    if (IS_DOOR(levl[dx][dy].typ)) {
+        levl[dx][dy].doormask = D_ISOPEN;
+        unblock_point(dx, dy);
+        newsym(dx, dy);
+    }
+    for (otmp = fobj; otmp; otmp = otmp->nobj) {
+        if (otmp->otyp == LAMP_OF_GODS_WORD) {
+            otmp->spe = 1;
+            otmp->bknown = otmp->known = otmp->dknown = 1;
+        }
+    }
+}
+
+staticfn void
+knight_isabel_follow(struct monst *mtmp)
+{
+    mtmp->mstrategy &= ~STRAT_WAITMASK;
+    mtmp->mpeaceful = 1;
+    mtmp->mflee = 0;
+    mtmp->mfleetim = 0;
+    mtmp->mtame = 10;
+    if (!has_edog(mtmp)) {
+        newedog(mtmp);
+        initedog(mtmp, TRUE);
+    } else {
+        initedog(mtmp, FALSE);
+    }
+    if (has_edog(mtmp)) {
+        EDOG(mtmp)->hungrytime = svm.moves + 5000L;
+        EDOG(mtmp)->apport = 0;
+    }
+    set_malign(mtmp);
+}
+
+staticfn boolean
+knight_isabel_chat(struct monst *mtmp)
+{
+    if (!knight_is_isabel(mtmp) || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
+        return FALSE;
+    if (u.uevent.qcompleted && knight_home_here()) {
+        if (flags.female) {
+            verbalize("Thou art as a sister to me, %s. God keep thee.",
+                      svp.plname);
+            return TRUE;
+        }
+        if (u.uevent.knight_married) {
+            verbalize("My husband, %s! Come home safely to me.", svp.plname);
+            return TRUE;
+        }
+        {
+            char qbuf[BUFSZ];
+
+            Sprintf(qbuf, "\"I loveth thee, %s. Wilt thou marry me?\"",
+                    svp.plname);
+            if (y_n(qbuf) == 'y') {
+                u.uevent.knight_married = 1;
+                verbalize("Then I am thine, and thou art mine! Let us tell my father.");
+            }
+        }
+        return TRUE;
+    }
+    if (svq.quest_status.killed_nemesis && !u.uevent.qcompleted
+        && !mtmp->mtame) {
+        knight_isabel_follow(mtmp);
+        verbalize("Thou hast slain the beast! Blessed be the Lord who sent thee. Wilt thou bring me home to my father?");
+        return TRUE;
+    }
+    return FALSE;
+}
+
+boolean
+knight_king_chat(struct monst *mtmp)
+{
+    struct monst *isabel;
+
+    if (!Role_if(PM_KNIGHT) || !mtmp || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
+        return FALSE;
+    if (u.uevent.knight_married) {
+        verbalize("Welcome, my son, husband of my daughter. Silene is ever thy home.");
+        return TRUE;
+    }
+    if (u.uevent.qcompleted)
+        return FALSE;
+    if (svq.quest_status.killed_nemesis) {
+        isabel = knight_find_isabel();
+        if (!isabel) {
+            verbalize("Where is my daughter, %s? I see her not. Bring her home to me.",
+                      svp.plname);
+            return TRUE;
+        }
+        u.uevent.qcompleted = 1;
+        svq.quest_status.got_thanks = TRUE;
+        u.uevent.lamp_given = 1;
+        free_edog(isabel);
+        isabel->isminion = 0;
+        isabel->mpeaceful = 1;
+        isabel->mstrategy |= STRAT_WAITFORU;
+        knight_open_treasury();
+        verbalize("My daughter is restored to me! The Lord hath heard my prayer and sent thee, %s. In my prayers I have sensed a great destiny for thee. Go into the treasury and take the great Lamp of God's Word; let it guide thee in the way thou must go.",
+                  svp.plname);
+        return TRUE;
+    }
+    if (svq.quest_status.got_quest) {
+        verbalize("Isabel is yet in the dragon's keeping. Delay not, %s; the Lord go with thee.",
+                  svp.plname);
+        return TRUE;
+    }
+    return FALSE;
+}
+
 boolean
 knight_home_chat(struct monst *mtmp)
 {
-    if (!knight_home_here() || !mtmp || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
+    if (!mtmp || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
         return FALSE;
+    if (knight_is_isabel(mtmp))
+        return knight_isabel_chat(mtmp);
+    if (!knight_home_here())
+        return FALSE;
+    if (knight_is_king(mtmp))
+        return knight_king_chat(mtmp);
     if (knight_is_stablemaster(mtmp)) {
         verbalize("Welcome, good knight, to the King's Stable. Every beast here is gentle and ready for the saddle.");
         return TRUE;
@@ -253,6 +424,13 @@ knight_home_chat(struct monst *mtmp)
 }
 
 boolean
+knight_treasury_sealed(coordxy x, coordxy y)
+{
+    return (boolean) (knight_home_here() && !u.uevent.qcompleted
+                      && x == KX(67) && y == 9);
+}
+
+boolean
 knight_stall_locked(coordxy x, coordxy y)
 {
     int idx;
@@ -268,7 +446,7 @@ knight_stall_locked(coordxy x, coordxy y)
 boolean
 knight_stall_blocks(coordxy x, coordxy y)
 {
-    if (!knight_stall_locked(x, y))
+    if (!knight_stall_locked(x, y) && !knight_treasury_sealed(x, y))
         return FALSE;
     pline("This door will not yield.");
     return TRUE;

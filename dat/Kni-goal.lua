@@ -70,7 +70,7 @@ des.trap()
 des.trap()
 -- Random monsters.
 des.monster({ id = "Ixoth", x=50, y=06, peaceful=0 })
-des.monster({ id = "prisoner", name = "Princess Isabel", x=62, y=09, peaceful=1, waiting=1, female=true })
+des.monster({ id = "princess", name = "Princess Isabel", x=62, y=09, peaceful=1, waiting=1, female=true })
 des.monster({ id = "quasit", peaceful=0 })
 des.monster({ id = "quasit", peaceful=0 })
 des.monster({ id = "quasit", peaceful=0 })

@@ -114,8 +114,8 @@ class KnightHomeMapTests(unittest.TestCase):
                       'type = "branch" })' % (px, py, px, py), LEVEL)
         self.assertIn('des.stair("down", %d, %d)' % (sx, sy), LEVEL)
 
-    def test_shops_and_stock_wait_for_later_steps(self):
-        for call in ("des.object", "des.gold", "des.message", "des.trap"):
+    def test_no_extra_gold_messages_or_traps_on_home_level(self):
+        for call in ("des.gold", "des.message", "des.trap"):
             self.assertNotIn(call, LEVEL)
 
 

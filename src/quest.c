@@ -249,6 +249,9 @@ finish_quest(struct obj *obj) /* quest artifact or thrown unique item or faux
         return;
     }
 
+    if (Role_if(PM_KNIGHT) && !u.uevent.qcompleted)
+        return;
+
     if (u.uhave.amulet) {
         /* has the amulet in inventory -- most likely the player has already
            completed the quest and stopped in on her way back up, but it's not
@@ -302,6 +305,9 @@ staticfn void
 chat_with_leader(struct monst *mtmp)
 {
     if (!mtmp->mpeaceful || Qstat(pissed_off))
+        return;
+
+    if (Role_if(PM_KNIGHT) && knight_king_chat(mtmp))
         return;
 
     /*  Rule 0: Cheater checks. */

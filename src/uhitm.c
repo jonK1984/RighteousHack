@@ -192,6 +192,12 @@ attack_checks(
 {
     int glyph;
 
+    if (knight_is_isabel(mtmp) && u.uevent.knight_married) {
+        pline("Thou couldst never harm the woman thou lovest.");
+        svc.context.move = 0;
+        return TRUE;
+    }
+
     /* if you're close enough to attack, alert any waiting monster */
     mtmp->mstrategy &= ~STRAT_WAITMASK;
 
@@ -1885,6 +1891,9 @@ hmon_hitmon(
         hmd.get_dmg_bonus = FALSE;
         (void) peter_unhurt(mon);
         peter_hero_rebuke();
+    } else if (knight_isabel_unhurt(mon)) {
+        hmd.dmg = 0;
+        hmd.get_dmg_bonus = FALSE;
     }
 
     if (hmd.dmg < 1) {
@@ -2538,6 +2547,11 @@ mhitm_ad_drli(
             (void) peter_unhurt(mdef);
             pline("%s is unharmed.", Monnam(mdef));
             peter_hero_rebuke();
+            mhm->damage = 0;
+            return;
+        }
+        if (knight_isabel_unhurt(mdef)) {
+            pline("%s is unharmed.", Monnam(mdef));
             mhm->damage = 0;
             return;
         }
@@ -4969,6 +4983,9 @@ damageum(
         pline("%s is unharmed.", Monnam(mdef));
         peter_hero_rebuke();
         mhm.damage = 0;
+    } else if (knight_isabel_unhurt(mdef)) {
+        pline("%s is unharmed.", Monnam(mdef));
+        mhm.damage = 0;
     } else
         mdef->mhp -= mhm.damage;
     moloch_hold_line(mdef);
@@ -5297,6 +5314,9 @@ gulpum(struct monst *mdef, struct attack *mattk)
             if (peter_unhurt(mdef)) {
                 pline("%s is unharmed.", Monnam(mdef));
                 peter_hero_rebuke();
+                dam = 0;
+            } else if (knight_isabel_unhurt(mdef)) {
+                pline("%s is unharmed.", Monnam(mdef));
                 dam = 0;
             } else
                 mdef->mhp -= dam;

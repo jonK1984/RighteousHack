@@ -793,6 +793,8 @@ dochug(struct monst *mtmp)
         mtmp->mstrategy |= STRAT_WAITFORU;
         (void) peter_unhurt(mtmp);
     }
+    if (knight_is_isabel(mtmp))
+        (void) knight_isabel_unhurt(mtmp);
     /* Peaceful dwellers keep waiting. A hostile one, after the house
        is entered, is left awake so it can attack inside. */
     if (is_sodom_dweller(mtmp) && mtmp->mpeaceful)
