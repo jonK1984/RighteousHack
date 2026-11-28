@@ -30,7 +30,10 @@ on_start(void)
         qt_pager("firsttime");
         Qstat(first_start) = TRUE;
     } else if ((u.uz0.dnum != u.uz.dnum) || (u.uz0.dlevel < u.uz.dlevel)) {
-        if (Qstat(not_ready) <= 2)
+        if (Role_if(PM_KNIGHT) && u.uevent.qcompleted)
+            qt_pager(u.uevent.knight_married ? "othertime_married"
+                                             : "othertime");
+        else if (Qstat(not_ready) <= 2)
             qt_pager("nexttime");
         else
             qt_pager("othertime");
@@ -90,8 +93,13 @@ on_goal(void)
 void
 onquest(void)
 {
-    if (u.uevent.qcompleted || Not_firsttime)
+    if (Not_firsttime)
         return;
+    if (u.uevent.qcompleted) {
+        if (Role_if(PM_KNIGHT) && Is_special(&u.uz) && Is_qstart(&u.uz))
+            on_start();
+        return;
+    }
     if (!Is_special(&u.uz))
         return;
 
@@ -359,12 +367,14 @@ chat_with_leader(struct monst *mtmp)
         if (not_capable()) {
             qt_pager("badlevel");
             exercise(A_WIS, TRUE);
-            expulsion(FALSE);
+            if (!Role_if(PM_KNIGHT))
+                expulsion(FALSE);
         } else if ((purity = is_pure(TRUE)) < 0) {
             if (!Qstat(pissed_off)) {
                 com_pager("banished");
                 Qstat(pissed_off) = TRUE;
-                expulsion(FALSE);
+                if (!Role_if(PM_KNIGHT))
+                    expulsion(FALSE);
 
                 /* being expelled is hardly an achievement but none of the
                    other livelog classifications fit */
@@ -376,7 +386,8 @@ chat_with_leader(struct monst *mtmp)
             qt_pager("badalign");
             Qstat(not_ready) = 1;
             exercise(A_WIS, TRUE);
-            expulsion(FALSE);
+            if (!Role_if(PM_KNIGHT))
+                expulsion(FALSE);
         } else { /* You are worthy! */
             qt_pager("assignquest");
             exercise(A_WIS, TRUE);
@@ -431,9 +442,10 @@ nemesis_speaks(void)
     if (!Qstat(in_battle)) {
         if (u.uhave.questart)
             qt_pager("nemesis_wantsit");
-        else if (Qstat(made_goal) == 1 || !Qstat(met_nemesis))
-            qt_pager("nemesis_first");
-        else if (Qstat(made_goal) < 4)
+        else if (Qstat(made_goal) == 1 || !Qstat(met_nemesis)) {
+            if (!Role_if(PM_KNIGHT))
+                qt_pager("nemesis_first");
+        } else if (Qstat(made_goal) < 4)
             qt_pager("nemesis_next");
         else if (Qstat(made_goal) < 7)
             qt_pager("nemesis_other");

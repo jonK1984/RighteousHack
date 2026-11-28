@@ -29,7 +29,8 @@ class KnightIsabelTests(unittest.TestCase):
 
     def test_king_and_lamp_placed_on_home_level(self):
         strt = read("dat/Kni-strt.lua")
-        self.assertIn('id = "King Arthur", name = "King Constantine"', strt)
+        self.assertIn('id = "King Constantine"', strt)
+        self.assertNotIn("King Arthur", strt)
         self.assertIn("x = 50, y = 06, peaceful = 1, waiting = 1", strt)
         self.assertIn('id = "Lamp of God\'s Word", x = 66, y = 06', strt)
 
@@ -66,6 +67,10 @@ class KnightIsabelTests(unittest.TestCase):
             r'\"I loveth thee, %s. Wilt thou marry me?\"',
             "Then I am thine, and thou art mine! Let us tell my father.",
             "My husband, %s! Come home safely to me.",
+            "Thou always trackest mud into the castle, %s.",
+            "Thou never writest, %s. Not one letter!",
+            "Father asketh when we shall give him grandchildren.",
+            "I love thee, %s.",
             "Welcome, my son, husband of my daughter. Silene is ever thy home.",
             "Thou art as a sister to me, %s. God keep thee.",
         ]

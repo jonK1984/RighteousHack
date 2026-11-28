@@ -960,14 +960,11 @@ pure mayst thou return hence."]],
          "\"Isabel is yet in the dragon's keeping. Delay not, %p; the Lord go with thee.\"",
       },
       firsttime = {
-         synopsis = "[Signs of battle include long gouges in the walls of %H.]",
+         synopsis = "[Great scorch marks mar the walls of %H.]",
          output = "text",
-         text = [[You materialize in the shadows of %H.  Immediately, you notice
-that something is wrong.  The fields around the castle are trampled and
-withered, as if some great battle has been recently fought.
+         text = [[You arrive in the shadow of the Castle of Silene. Immediately, you notice that something is wrong. The pastures around the castle are withered, and the waters are foul, as if poisoned.
 
-Exploring further, you %x long gouges in the walls of %H.
-You know of only one creature that makes those kinds of marks...]],
+Exploring further, you see great scorch marks upon the walls of the castle. You know of only one creature that leaves such marks...]],
       },
       goal_first = {
          output = "text",
@@ -1014,14 +1011,11 @@ this goal.
       killed_nemesis = {
          synopsis = "[%nC curses you as %nh dies.]",
          output = "text",
-         text = [[As %n sinks to the ground, blood gushing from %nj open mouth, %nh
-defiantly curses you and %l:
+         text = [[As Ixoth sinks to the ground, blood gushing from his open mouth, he defiantly curses you and King Constantine:
 
-    "Thou hast not won yet, %r.  By the gods, I shall return
-    and dog thy steps to the grave!"
+    "Thou hast not won yet, knight. I shall return and dog thy steps to the grave!"
 
-%nJ tail flailing madly, %n tries to crawl towards you, but slumps
-to the ground and dies in a pool of %nj own blood.]],
+His tail flailing madly, Ixoth tries to crawl towards you, but slumps to the ground and dies in a pool of his own blood.]],
       },
       leader_first = {
          synopsis = "[King Constantine tells of Silene, Ixoth, and Princess Isabel.]",
@@ -1049,20 +1043,12 @@ Begone from Our sight!"]],
          text = "\"Once again, thou standest before Us, %p.  Art thou ready now?\"",
       },
       locate_first = {
-         synopsis = "[You have reached %i and can %x a shrine.]",
+         synopsis = "[You have reached %i.]",
          output = "text",
-         text = [[You stand at the foot of %i.  Atop, you can %x a shrine.
-Strange energies seem to be focused here, and the hair on the back of
-your neck stands on end.]],
+         text = [[You stand at the edge of the Heart of the Marsh. The bog lies still, and the air is heavy with the stench of the dragon.]],
       },
       locate_next = {
-         text = "Again, you stand at the foot of %i.",
-      },
-      nemesis_first = {
-         synopsis = "[%nC taunts you and issues a threat against %H.]",
-         output = "text",
-         text = [["Hah!  Another puny %c seeks death.  I shall dine well tonight,
-then tomorrow, %H shall fall!"]],
+         text = "Again, you stand at the edge of the Heart of the Marsh.",
       },
       nemesis_next = {
          text = "\"Again, thou challengest me, %r?  So be it.  Thou wilt die here.\"",
@@ -1075,7 +1061,7 @@ then tomorrow, %H shall fall!"]],
 puny %r.  Thou wilt die in agony!"]],
       },
       nexttime = {
-         text = "Once again you stand in the shadows of %H.",
+         text = "Once again, you stand before the Castle of Silene.",
       },
       offeredit = {
          synopsis = "[Go into the treasury and take the great Lamp of God's Word.]",
@@ -1091,11 +1077,26 @@ to resume thy search for the Amulet.  %Z await thy
 return through the ancient portal that brought thee here."]],
       },
       othertime = {
-         text = [[Again, you stand before %H.  You vaguely sense that this
-may be the last time you stand before %l.]],
+         text = "Again, you stand before the Castle of Silene. Say hello to thine old friend King Constantine.",
+      },
+      othertime_married = {
+         text = "Again, you stand before the Castle of Silene. Say hello to thy father-in-law, King Constantine. Best wipe thy boots, lest Isabel see the mud.",
       },
       posthanks = {
          text = "\"Well met, %p.  How goeth thy search for the Amulet of Yendor?\"",
+      },
+      quest_portal = {
+         output = "pline",
+         text = [[You receive a faint message from %l:
+Thy help is urgently needed at %H! The dragon hath taken my daughter.
+Look for a ...al portal.
+You couldn't quite make out that last message.]],
+      },
+      quest_portal_again = {
+         text = "You again sense King Constantine pleading for help.",
+      },
+      quest_portal_demand = {
+         text = "You again sense King Constantine demanding thy attendance.",
       },
    },
    Mon = {

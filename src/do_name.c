@@ -986,10 +986,6 @@ x_monnam(
                && !strcmp(MGIVENNAME(mtmp), "Princess Isabel")) {
         Strcat(buf, MGIVENNAME(mtmp));
         name_at_start = TRUE;
-    } else if (mtmp->data == &mons[PM_KING_ARTHUR] && has_mgivenname(mtmp)
-               && !strcmp(MGIVENNAME(mtmp), "King Constantine")) {
-        Strcat(buf, MGIVENNAME(mtmp));
-        name_at_start = TRUE;
     } else if (do_name && has_mgivenname(mtmp)) {
         char *name = MGIVENNAME(mtmp);
 

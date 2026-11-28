@@ -2212,10 +2212,10 @@ goto_level(
             if (!u.uevent.qcalled) {
                 u.uevent.qcalled = 1;
                 /* main "leader needs help" message */
-                com_pager("quest_portal");
+                qt_pager("quest_portal");
             } else { /* reminder message */
-                com_pager(Role_if(PM_ROGUE) ? "quest_portal_demand"
-                                            : "quest_portal_again");
+                qt_pager(Role_if(PM_ROGUE) ? "quest_portal_demand"
+                                           : "quest_portal_again");
             }
         }
     }

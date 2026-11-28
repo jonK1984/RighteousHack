@@ -176,9 +176,7 @@ boolean
 knight_is_king(struct monst *mtmp)
 {
     return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
-                      && mtmp->data == &mons[PM_KING_ARTHUR]
-                      && has_mgivenname(mtmp)
-                      && !strcmp(MGIVENNAME(mtmp), "King Constantine"));
+                      && mtmp->data == &mons[PM_KING_CONSTANTINE]);
 }
 
 boolean
@@ -324,7 +322,26 @@ knight_isabel_chat(struct monst *mtmp)
             return TRUE;
         }
         if (u.uevent.knight_married) {
-            verbalize("My husband, %s! Come home safely to me.", svp.plname);
+            switch (rn2(5)) {
+            case 0:
+                verbalize("My husband, %s! Come home safely to me.",
+                          svp.plname);
+                break;
+            case 1:
+                verbalize("Thou always trackest mud into the castle, %s.",
+                          svp.plname);
+                break;
+            case 2:
+                verbalize("Thou never writest, %s. Not one letter!",
+                          svp.plname);
+                break;
+            case 3:
+                verbalize("Father asketh when we shall give him grandchildren.");
+                break;
+            default:
+                verbalize("I love thee, %s.", svp.plname);
+                break;
+            }
             return TRUE;
         }
         {

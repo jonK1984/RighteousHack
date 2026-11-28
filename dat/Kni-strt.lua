@@ -141,7 +141,7 @@ des.monster({ id = "watchman", x = 67, y = 10, peaceful = 1, waiting = 1 })
 des.monster({ id = "watchman", x = 66, y = 08, peaceful = 1, waiting = 1 })
 des.monster({ id = "watch captain", name = "Captain of the Guards",
               x = 72, y = 20, peaceful = 1, waiting = 1 })
-des.monster({ id = "King Arthur", name = "King Constantine",
+des.monster({ id = "King Constantine",
               x = 50, y = 06, peaceful = 1, waiting = 1 })
 des.object({ id = "Lamp of God's Word", x = 66, y = 06,
              buc = "blessed", spe = 1 })
