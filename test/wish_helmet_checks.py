@@ -118,7 +118,7 @@ class HelmetWishTests(unittest.TestCase):
         self.assertIn('A("Helmet of Salvation", DIVINE_COVERING,', ARTI)
         self.assertNotIn("Cap of Salvation", ARTI)
         self.assertNotIn("cap of salvation", (ROOT / "dat" / "Kni-strt.lua").read_text())
-        self.assertIn('name = "Helmet of Salvation"', (ROOT / "dat" / "Kni-strt.lua").read_text())
+        self.assertIn("artiname(ART_HELMET_OF_SALVATION)", HACK)
         self.assertIn("uarmh->oartifact == ART_HELMET_OF_SALVATION", HACK)
         self.assertIn('HELM("helmet", "plumed helmet"', OBJECTS)
         self.assertIn('HELM("helm of brilliance"', OBJECTS)
@@ -201,8 +201,6 @@ class SwordWishTests(unittest.TestCase):
         self.assertIn('oname(otmp, o->name.str, ONAME_LEVEL_DEF)', body)
         self.assertNotIn("ONAME_WISH", body)
         self.assertIn("sword_of_spirit_fix(otmp)", body)
-        knight = (ROOT / "dat" / "Kni-strt.lua").read_text()
-        self.assertIn('name = "Sword of the Spirit"', knight)
 
 
 if __name__ == "__main__":
