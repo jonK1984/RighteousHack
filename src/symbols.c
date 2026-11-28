@@ -638,7 +638,27 @@ parse_sym_line(char *buf, int which_set)
 #ifdef ENHANCED_SYMBOLS
             } else {
                 if (gc.chosen_symset_start) {
+                    int cmapglyph;
+                    uint8 utf8str[8];
+                    int uval;
+
                     (void) glyphrep_to_custom_map_entries(buf, &glyph);
+                    /* S_bog is drawn from cmap_to_glyph(S_bog). Bind that
+                       glyph from the symset line. Wall symbols are left
+                       to the name search: their glyph depends on the
+                       branch, and u.uz is not meaningful while loading. */
+                    if (symp->range == SYM_PCHAR && symp->idx == S_bog
+                        && bufp && *bufp && gs.symset[which_set].name) {
+                        cmapglyph = cmap_to_glyph(symp->idx);
+                        uval = unicode_val(bufp);
+                        if (cmapglyph >= 0 && cmapglyph < MAX_GLYPH && uval
+                            && unicodeval_to_utf8str(uval, utf8str,
+                                                     sizeof utf8str))
+                            (void) add_custom_urep_entry(
+                                gs.symset[which_set].name, cmapglyph,
+                                (uint32) uval, utf8str,
+                                (enum graphics_sets) which_set);
+                    }
                 }
 #endif
             }

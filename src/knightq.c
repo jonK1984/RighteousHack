@@ -305,6 +305,8 @@ knight_isabel_follow(struct monst *mtmp)
     }
     if (has_edog(mtmp)) {
         EDOG(mtmp)->hungrytime = svm.moves + 5000L;
+        /* 0 means she follows and does not fetch. dog_invent and
+           dog_goal must not pass that 0 to rn2(). */
         EDOG(mtmp)->apport = 0;
     }
     set_malign(mtmp);

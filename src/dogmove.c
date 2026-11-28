@@ -419,7 +419,9 @@ dog_invent(struct monst *mtmp, struct edog *edog, int udist)
      * Note: if apport == 1 then our behavior is independent of udist.
      * Use udist+1 so steed won't cause divide by zero.
      */
-    if (droppables(mtmp)) {
+    /* apport <= 0 means do not fetch or drop. A released rn2(0)
+       divides by zero and the process exits with no message. */
+    if (droppables(mtmp) && edog->apport > 0) {
         assert(edog->apport > 0);
         if (!rn2(udist + 1) || !rn2(edog->apport))
             if (rn2(10) < edog->apport) {
@@ -450,7 +452,7 @@ dog_invent(struct monst *mtmp, struct edog *edog, int udist)
             /* A pet must not walk off with your soul or the Armor of God. */
             if (obj_theft_barred(obj, mtmp))
                 carryamt = 0;
-            if (carryamt > 0 && !obj->cursed
+            if (carryamt > 0 && !obj->cursed && edog->apport > 0
                 && could_reach_item(mtmp, obj->ox, obj->oy)) {
                 if (rn2(20) < edog->apport + 3) {
                     if (rn2(udist) || !rn2(edog->apport)) {
@@ -612,7 +614,8 @@ dog_goal(
         appr = (udist >= 9) ? 1 : (mtmp->mflee) ? -1 : 0;
         if (udist > 1) {
             if (!IS_ROOM(levl[u.ux][u.uy].typ) || !rn2(4) || whappr
-                || (dog_has_minvent && rn2(edog->apport)))
+                || (dog_has_minvent && edog->apport > 0
+                    && rn2(edog->apport)))
                 appr = 1;
         }
         /* if you have dog food it'll follow you more closely; if you are

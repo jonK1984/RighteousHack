@@ -2659,6 +2659,22 @@ map_glyphinfo(
         glyphinfo->gm.sym.symidx = mons[glyph_to_mon(glyph)].mlet + SYM_OFF_M;
     }
     glyphinfo->ttychar = gs.showsyms[glyphinfo->gm.sym.symidx];
+#ifdef ENHANCED_SYMBOLS
+    /* A UTF-8 symset leaves showsyms[] at the default character and
+       draws glyphmap[].u instead. If S_bog never received that
+       representation, the marsh prints the default '}'. Enhanced1
+       and Enhanced2 define S_bog as U+224B, and the color stays brown. */
+    if (SYMHANDLING(H_UTF8) && glyph_to_cmap(glyph) == S_bog
+        && !glyphinfo->gm.u) {
+        static uint8 bog_utf8[] = { 0xE2, 0x89, 0x8B, 0 };
+        static struct unicode_representation bog_u = { 0x224B, 0 };
+
+        bog_u.utf8str = bog_utf8;
+        glyphinfo->gm.u = &bog_u;
+        if (iflags.use_color)
+            glyphinfo->gm.sym.color = CLR_BROWN;
+    }
+#endif
     /* Plane of Heaven. Fallen angels keep the A, in red. Lucifer is
        inverse red: Greek psi when this symset can show Unicode, else D. */
     if (isok(x, y)) {

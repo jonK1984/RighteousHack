@@ -59,6 +59,13 @@ class BogTerrainTests(unittest.TestCase):
         self.assertIn("idx = S_bog;", disp)
         self.assertIn("case S_bog:\n        typ = BOG;", read("src/mkroom.c"))
         self.assertIn("cmap = S_bog; /* \"bog\" */", read("src/invent.c"))
+        disp = read("src/display.c")
+        self.assertIn("glyph_to_cmap(glyph) == S_bog", disp)
+        self.assertIn("0x224B", disp)
+        self.assertIn("CLR_BROWN", disp)
+        sym = read("src/symbols.c")
+        self.assertIn("symp->idx == S_bog", sym)
+        self.assertIn("cmap_to_glyph(symp->idx)", sym)
 
     def test_every_symset_matches_pool(self):
         sets = symsets()
@@ -70,6 +77,8 @@ class BogTerrainTests(unittest.TestCase):
         for name, syms in sets.items():
             self.assertEqual(syms.get("S_bog"), syms.get("S_pool"),
                              "symset %s" % name)
+        for name in ("Enhanced1", "Enhanced2"):
+            self.assertEqual(sets[name]["S_bog"].lower(), "u+224b")
 
     def test_tile(self):
         other = read("win/share/other.txt")

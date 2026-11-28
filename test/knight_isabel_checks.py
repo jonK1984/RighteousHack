@@ -76,6 +76,25 @@ class KnightIsabelTests(unittest.TestCase):
         ]
         for line in expected:
             self.assertIn(line, kq, f"Missing verbatim line: {line}")
+        self.assertIn("EDOG(mtmp)->apport = 0;", kq)
+
+    def test_blanket_pickup_text(self):
+        kni = read("dat/quest.lua").split("Kni = {", 1)[1].split("\n   },", 1)[0]
+        gotit = kni.split("gotit = {", 1)[1].split("guardtalk_after", 1)[0]
+        self.assertIn(
+            "As you lift the Riding Blanket of the Heavenly Host, you feel a deep peace settle upon you, and a strength not thine own. The blanket shimmereth softly, as if woven by the hands of angels.",
+            gotit)
+        self.assertIn(
+            "Thou hast what thou camest for. Now go and bring Isabel home to her father.",
+            gotit)
+        self.assertNotIn("protective fields", gotit)
+
+    def test_isabel_apport_zero_is_not_passed_to_rn2(self):
+        dog = read("src/dogmove.c")
+        self.assertIn("droppables(mtmp) && edog->apport > 0", dog)
+        self.assertIn("!obj->cursed && edog->apport > 0", dog)
+        self.assertIn("dog_has_minvent && edog->apport > 0", dog)
+        self.assertEqual(dog.count("rn2(edog->apport)"), 3)
 
     def test_married_attack_refusal_no_turn(self):
         uh = read("src/uhitm.c")

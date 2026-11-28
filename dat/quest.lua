@@ -978,10 +978,9 @@ The princess is mine, and thou shalt never take her from me. Come then, little k
       gotit = {
          synopsis = "[You feel the magic of %o.]",
          output = "text",
-         text = [[As you pick up %o, you feel its protective fields
-form around your body.  You also feel a faint stirring in your mind, as
-if you are in two places at once, and in the second, you are waking from
-a long sleep.]],
+         text = [[As you lift the Riding Blanket of the Heavenly Host, you feel a deep peace settle upon you, and a strength not thine own. The blanket shimmereth softly, as if woven by the hands of angels.
+
+Thou hast what thou camest for. Now go and bring Isabel home to her father.]],
       },
       guardtalk_after = {
          "\"Hail, %p!  Verily, thou lookest well.\"",
