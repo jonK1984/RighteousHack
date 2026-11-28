@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+A levitating or flying hero floats over bog and never sinks. The Guidebook lists the bog symbol.
+
+2026-11-28
 Add bog terrain for the coming Knight quest marshes. It looks like water in brown and anyone can walk on it; on foot it sometimes holds you for a turn, but a steed carries you over it. Lua maps write it as "b". No level uses it yet.
 
 2026-11-23
