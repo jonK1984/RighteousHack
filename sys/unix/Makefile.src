@@ -531,7 +531,7 @@ HACKCSRC = allmain.c alloc.c apply.c artifact.c attrib.c ball.c bones.c \
 	   strutil.c symbols.c sys.c teleport.c \
 	   timeout.c topten.c track.c trap.c u_init.c utf8map.c \
 	   uhitm.c vault.c version.c vision.c weapon.c were.c wayside.c \
-	   thorns.c goodground.c steedfire.c heaven.c endcut.c endframes.c \
+	   thorns.c goodground.c knightq.c steedfire.c heaven.c endcut.c endframes.c \
 	   peterframes.c \
 	   wield.c windows.c wizard.c wizcmds.c worm.c worn.c write.c zap.c
 
@@ -633,7 +633,7 @@ HOBJ = $(TARGETPFX)allmain.o $(TARGETPFX)alloc.o \
 	$(TARGETPFX)uhitm.o $(TARGETPFX)utf8map.o $(TARGETPFX)vault.o \
 	$(TARGETPFX)vision.o $(TARGETPFX)weapon.o $(TARGETPFX)were.o \
 	$(TARGETPFX)stony.o $(TARGETPFX)wayside.o $(TARGETPFX)thorns.o \
-	$(TARGETPFX)goodground.o \
+	$(TARGETPFX)goodground.o $(TARGETPFX)knightq.o \
 	$(TARGETPFX)steedfire.o $(TARGETPFX)heaven.o \
 	$(TARGETPFX)endcut.o $(TARGETPFX)endframes.o $(TARGETPFX)peterframes.o \
 	$(TARGETPFX)wield.o $(TARGETPFX)windows.o \
@@ -1293,6 +1293,7 @@ $(TARGETPFX)stony.o: stony.c $(HACK_H)
 $(TARGETPFX)wayside.o: wayside.c $(HACK_H)
 $(TARGETPFX)thorns.o: thorns.c $(HACK_H)
 $(TARGETPFX)goodground.o: goodground.c $(HACK_H)
+$(TARGETPFX)knightq.o: knightq.c $(HACK_H)
 $(TARGETPFX)steedfire.o: steedfire.c $(HACK_H)
 $(TARGETPFX)heaven.o: heaven.c $(HACK_H)
 $(TARGETPFX)endcut.o: endcut.c $(HACK_H)
