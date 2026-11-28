@@ -3145,7 +3145,9 @@ is_plot_npc(struct monst *mtmp)
         return TRUE;
     if (thorns_is_tempter(mtmp))
         return TRUE;
-    if (knight_is_stablemaster(mtmp))
+    if (knight_is_stablemaster(mtmp)
+        || (mtmp->mpeaceful
+            && (knight_is_guard(mtmp) || knight_is_captain(mtmp))))
         return TRUE;
     if (mtmp->data == &mons[PM_ORACLE] || is_peter(mtmp))
         return TRUE;

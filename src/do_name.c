@@ -1228,8 +1228,9 @@ distant_monnam(
         Strcpy(outbuf, MGIVENNAME(mon));
     } else if (!Hallucination && has_mgivenname(mon)
                && knight_home_here()
-               && !strcmp(MGIVENNAME(mon), "stablemaster")) {
-        Strcpy(outbuf, "stablemaster");
+               && (!strcmp(MGIVENNAME(mon), "stablemaster")
+                   || !strcmp(MGIVENNAME(mon), "Captain of the Guards"))) {
+        Strcpy(outbuf, MGIVENNAME(mon));
     } else {
         Strcpy(outbuf, x_monnam(mon, article, (char *) 0, 0, TRUE));
     }

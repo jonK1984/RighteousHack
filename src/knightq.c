@@ -35,8 +35,35 @@ static const short armoury_stock[] = {
     HIGH_BOOTS, CARROT, APPLE
 };
 
+#define N_GUARDS 8
+
+struct castle_guard {
+    coordxy x, y;       /* post in plan space */
+    const char *line;   /* verbatim #chat line */
+};
+
+static const char guard_hint[] =
+    "Beware the marshes beyond the stair, good knight. The mire will hold fast a man on foot, but a steed beareth his rider over it lightly.";
+
+static const struct castle_guard guards[N_GUARDS] = {
+    { 36,  9, guard_hint },
+    { 36, 11, "The princess Isabel is fair beyond any maid in Silene. Her beauty is renowned in every land." },
+    { 48, 12, guard_hint },
+    { 54, 14, "The King hath fasted and prayed many days that the Lord would send a deliverer." },
+    { 51, 10, "Ixoth came up out of the marshes and poisoned the waters. No herd will drink of them now." },
+    { 59, 10, "The King's treasury is sealed. It shall not be opened until the dragon be slain." },
+    { 67, 10, "The Captain of the Guards letteth no untried knight pass to the marshes." },
+    { 66,  8, "The princess was taken at the brook as she went out to draw water. We heard her cry, but the beast was swift." }
+};
+
+static const coord captain_aside[] = {
+    { 73, 18 }, { 74, 20 }, { 71, 18 }
+};
+
 staticfn int stall_at_gate(coordxy, coordxy);
 staticfn struct monst *find_stablemaster(void);
+staticfn int guard_at_post(coordxy, coordxy);
+staticfn void captain_step_aside(struct monst *);
 staticfn int knight_shop_kind(struct mkroom *);
 staticfn int knight_shk_kind(struct monst *);
 
@@ -63,6 +90,59 @@ knight_is_stablemaster(struct monst *mtmp)
     return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
                       && has_mgivenname(mtmp)
                       && !strcmp(MGIVENNAME(mtmp), "stablemaster"));
+}
+
+boolean
+knight_is_guard(struct monst *mtmp)
+{
+    return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
+                      && mtmp->data == &mons[PM_WATCHMAN]);
+}
+
+boolean
+knight_is_captain(struct monst *mtmp)
+{
+    return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
+                      && mtmp->data == &mons[PM_WATCH_CAPTAIN]
+                      && has_mgivenname(mtmp)
+                      && !strcmp(MGIVENNAME(mtmp), "Captain of the Guards"));
+}
+
+boolean
+knight_holds_post(struct monst *mtmp)
+{
+    return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
+                      && mtmp->mpeaceful
+                      && (knight_is_guard(mtmp) || knight_is_captain(mtmp)));
+}
+
+staticfn int
+guard_at_post(coordxy x, coordxy y)
+{
+    int i;
+
+    for (i = 0; i < N_GUARDS; i++)
+        if (x == KX(guards[i].x) && y == guards[i].y)
+            return i;
+    return -1;
+}
+
+staticfn void
+captain_step_aside(struct monst *mtmp)
+{
+    int i;
+
+    if (mtmp->mx != KX(72) || mtmp->my != 20)
+        return;
+    for (i = 0; i < SIZE(captain_aside); i++) {
+        coordxy nx = KX(captain_aside[i].x);
+        coordxy ny = captain_aside[i].y;
+
+        if (!MON_AT(nx, ny) && !u_at(nx, ny)) {
+            rloc_to(mtmp, nx, ny);
+            return;
+        }
+    }
 }
 
 staticfn struct monst *
@@ -94,10 +174,30 @@ knight_home_setup(void)
 boolean
 knight_home_chat(struct monst *mtmp)
 {
-    if (!knight_is_stablemaster(mtmp) || !mtmp->mpeaceful)
+    if (!knight_home_here() || !mtmp || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
         return FALSE;
-    verbalize("Welcome, good knight, to the King's Stable. Every beast here is gentle and ready for the saddle.");
-    return TRUE;
+    if (knight_is_stablemaster(mtmp)) {
+        verbalize("Welcome, good knight, to the King's Stable. Every beast here is gentle and ready for the saddle.");
+        return TRUE;
+    }
+    if (knight_is_guard(mtmp)) {
+        int idx = guard_at_post(mtmp->mx, mtmp->my);
+
+        verbalize("%s", guards[idx >= 0 ? idx : 1].line);
+        return TRUE;
+    }
+    if (knight_is_captain(mtmp)) {
+        if (u.ulevel < 14) {
+            verbalize("Halt, %s. None pass to the marshes but knights proven in battle. Return when thou art stronger.",
+                      svp.plname);
+        } else {
+            verbalize("Thou art proven, %s. Pass, and God speed thee.",
+                      svp.plname);
+            captain_step_aside(mtmp);
+        }
+        return TRUE;
+    }
+    return FALSE;
 }
 
 boolean

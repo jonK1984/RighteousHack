@@ -129,3 +129,15 @@ des.monster({ id = "pony", x = 03, y = 02, peaceful = 1 })
 des.monster({ id = "horse", x = 07, y = 02, peaceful = 1 })
 des.monster({ id = "horse", x = 11, y = 02, peaceful = 1 })
 des.monster({ id = "warhorse", x = 15, y = 02, peaceful = 1 })
+
+-- Castle guards (2 gate, 2 courtyard, 3 keep doors, 1 treasury) and Captain
+des.monster({ id = "watchman", x = 36, y = 09, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 36, y = 11, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 48, y = 12, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 54, y = 14, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 51, y = 10, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 59, y = 10, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 67, y = 10, peaceful = 1, waiting = 1 })
+des.monster({ id = "watchman", x = 66, y = 08, peaceful = 1, waiting = 1 })
+des.monster({ id = "watch captain", name = "Captain of the Guards",
+              x = 72, y = 20, peaceful = 1, waiting = 1 })

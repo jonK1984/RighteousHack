@@ -1863,6 +1863,9 @@ m_move(struct monst *mtmp, int after)
     /* Tempters stay on their stands. thorns_tick puts them back. */
     if (thorns_is_tempter(mtmp))
         return MMOVE_NOTHING;
+    /* Peaceful Silene castle guards and Captain hold their posts. */
+    if (knight_holds_post(mtmp))
+        return MMOVE_NOTHING;
 
     if (mtmp->mtrapped) {
         int i = mintrap(mtmp, NO_TRAP_FLAGS);
