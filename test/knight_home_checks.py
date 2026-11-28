@@ -67,8 +67,13 @@ class Terrain:
 
 def room_seeds():
     block = re.search(r"local rooms = \{(.*?)\n\}", LEVEL, re.S).group(1)
-    return [(int(x), int(y))
-            for x, y in re.findall(r"\{ (\d+),(\d+) \}", block)]
+    seeds = [(int(x), int(y))
+             for x, y in re.findall(r"\{ (\d+),(\d+) \}", block)]
+    for x1, y1, _, _ in re.findall(
+            r'des\.region\(\{ region = \{ (\d+),(\d+), (\d+),(\d+) \}, '
+            r'type = "[^"]*shop"', LEVEL):
+        seeds.append((int(x1), int(y1)))
+    return seeds
 
 
 class KnightHomeMapTests(unittest.TestCase):
