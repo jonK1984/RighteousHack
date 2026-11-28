@@ -108,6 +108,15 @@ class KnightQuestTextTests(unittest.TestCase):
             '"Again, you stand before the Castle of Silene. Say hello to thy father-in-law, King Constantine. Best wipe thy boots, lest Isabel see the mud."',
             self.kni,
         )
+        self.assertIn(
+            '"\\"Well met, %p. How fareth thy journey? Isabel speaketh of thee often, thou knowest.\\""',
+            self.kni,
+        )
+        self.assertIn(
+            '"\\"Well met, %p. How fareth thy journey? The Lord go with thee.\\""',
+            self.kni,
+        )
+        self.assertNotIn("How goeth thy search for the Amulet of Yendor", self.kni)
         # locate_first, locate_next
         self.assertEqual(
             self._entry_text("locate_first"),
@@ -129,6 +138,11 @@ class KnightQuestTextTests(unittest.TestCase):
     def test_no_expulsion_and_othertime_married_in_quest_c(self):
         qc = read("src/quest.c")
         self.assertIn('othertime_married', qc)
+        self.assertIn(
+            'qt_pager(flags.female ? "posthanks_female" : "posthanks");',
+            qc,
+        )
+        self.assertIn("else if (Role_if(PM_KNIGHT))", qc)
         # Every expulsion(FALSE) call in chat_with_leader is guarded against Knights
         chat_block = qc.split("chat_with_leader(", 1)[1].split("leader_speaks(", 1)[0]
         self.assertEqual(chat_block.count("expulsion(FALSE);"), 3)

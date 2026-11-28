@@ -330,7 +330,11 @@ chat_with_leader(struct monst *mtmp)
         if (u.uhave.amulet)
             finish_quest((struct obj *) 0);
 
-        /* Rule 2: You've gone back before going for the amulet. */
+        /* Rule 2: You've gone back before going for the amulet.
+           Knight lines are both in Kni, so this never falls back
+           to the common Amulet text. */
+        else if (Role_if(PM_KNIGHT))
+            qt_pager(flags.female ? "posthanks_female" : "posthanks");
         else
             qt_pager("posthanks");
 

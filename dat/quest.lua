@@ -1082,7 +1082,10 @@ return through the ancient portal that brought thee here."]],
          text = "Again, you stand before the Castle of Silene. Say hello to thy father-in-law, King Constantine. Best wipe thy boots, lest Isabel see the mud.",
       },
       posthanks = {
-         text = "\"Well met, %p.  How goeth thy search for the Amulet of Yendor?\"",
+         text = "\"Well met, %p. How fareth thy journey? Isabel speaketh of thee often, thou knowest.\"",
+      },
+      posthanks_female = {
+         text = "\"Well met, %p. How fareth thy journey? The Lord go with thee.\"",
       },
       quest_portal = {
          output = "pline",
