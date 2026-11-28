@@ -1304,6 +1304,7 @@ makelevel(void)
                     stony_setup();
                 thorns_setup();
                 goodground_setup();
+                knight_home_setup();
             }
             if (on_jacobs_ladder(&u.uz))
                 jacob_set_portal();

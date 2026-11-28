@@ -1226,6 +1226,10 @@ distant_monnam(
                    || !strcmp(MGIVENNAME(mon), "steward"))) {
         /* Far look uses called=TRUE, which would say "prisoner called baker". */
         Strcpy(outbuf, MGIVENNAME(mon));
+    } else if (!Hallucination && has_mgivenname(mon)
+               && knight_home_here()
+               && !strcmp(MGIVENNAME(mon), "stablemaster")) {
+        Strcpy(outbuf, "stablemaster");
     } else {
         Strcpy(outbuf, x_monnam(mon, article, (char *) 0, 0, TRUE));
     }

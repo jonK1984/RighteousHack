@@ -117,3 +117,11 @@ des.feature("fountain", 56, 13)
 des.altar({ x = 60, y = 06, align = "law", type = "altar" })
 des.levregion({ region = { 26,12,26,12 }, type = "branch" })
 des.stair("down", 73, 20)
+
+-- Stablemaster and the four stall steeds (tamed on level setup)
+des.monster({ id = "human", name = "stablemaster", x = 09, y = 06,
+              peaceful = 1, waiting = 1 })
+des.monster({ id = "pony", x = 03, y = 02, peaceful = 1 })
+des.monster({ id = "horse", x = 07, y = 02, peaceful = 1 })
+des.monster({ id = "horse", x = 11, y = 02, peaceful = 1 })
+des.monster({ id = "warhorse", x = 15, y = 02, peaceful = 1 })

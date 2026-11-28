@@ -1,14 +1,164 @@
 /* RighteousHack: the Knight quest home, King Constantine's castle in Silene.
-   EDITLEVEL 20. Nothing here is saved; it reads the level as built. */
+   Stall purchase bits live in u.uevent.knight_stalls. EDITLEVEL 20. */
 
 #include "hack.h"
 
+/* Kni-strt is 76x21, centered and never flipped: plan column 0 is level x = 3,
+   rows are unchanged. */
+#define KX(c) ((coordxy) ((c) + 3))
+
+#define N_STALLS 4
+
+struct stable_stall {
+    coordxy gx, gy;     /* gate coordinates in plan space */
+    coordxy x1, x2;     /* stall interior x range in plan space */
+    coordxy y1, y2;     /* stall interior y range in plan space */
+    coordxy sx, sy;     /* initial steed spot in plan space */
+    const char *steed;  /* verbatim name for the offer line */
+    int price;          /* gold cost */
+};
+
+static const struct stable_stall stalls[N_STALLS] = {
+    {  3, 4,  2,  4, 2, 3,  3, 2, "pony",      500 },
+    {  7, 4,  6,  8, 2, 3,  7, 2, "horse",    2500 },
+    { 11, 4, 10, 12, 2, 3, 11, 2, "horse",    2500 },
+    { 15, 4, 14, 16, 2, 3, 15, 2, "warhorse", 7500 }
+};
+
 static const short pasture_mons[] = { PM_NEWT, PM_GECKO, PM_IGUANA };
+
+staticfn int stall_at_gate(coordxy, coordxy);
+staticfn struct monst *find_stablemaster(void);
 
 boolean
 knight_home_here(void)
 {
     return (boolean) (Role_if(PM_KNIGHT) && Is_qstart(&u.uz));
+}
+
+staticfn int
+stall_at_gate(coordxy x, coordxy y)
+{
+    int i;
+
+    for (i = 0; i < N_STALLS; i++)
+        if (x == KX(stalls[i].gx) && y == stalls[i].gy)
+            return i;
+    return -1;
+}
+
+boolean
+knight_is_stablemaster(struct monst *mtmp)
+{
+    return (boolean) (knight_home_here() && mtmp && !DEADMONSTER(mtmp)
+                      && has_mgivenname(mtmp)
+                      && !strcmp(MGIVENNAME(mtmp), "stablemaster"));
+}
+
+staticfn struct monst *
+find_stablemaster(void)
+{
+    struct monst *mtmp;
+
+    for (mtmp = fmon; mtmp; mtmp = mtmp->nmon)
+        if (knight_is_stablemaster(mtmp) && mtmp->mpeaceful)
+            return mtmp;
+    return (struct monst *) 0;
+}
+
+void
+knight_home_setup(void)
+{
+    int i;
+
+    if (!knight_home_here())
+        return;
+    for (i = 0; i < N_STALLS; i++) {
+        struct monst *mtmp = m_at(KX(stalls[i].sx), stalls[i].sy);
+
+        if (mtmp && !mtmp->mtame)
+            (void) tamedog(mtmp, (struct obj *) 0, FALSE);
+    }
+}
+
+boolean
+knight_home_chat(struct monst *mtmp)
+{
+    if (!knight_is_stablemaster(mtmp) || !mtmp->mpeaceful)
+        return FALSE;
+    verbalize("Welcome, good knight, to the King's Stable. Every beast here is gentle and ready for the saddle.");
+    return TRUE;
+}
+
+boolean
+knight_stall_locked(coordxy x, coordxy y)
+{
+    int idx;
+
+    if (!knight_home_here())
+        return FALSE;
+    idx = stall_at_gate(x, y);
+    if (idx < 0)
+        return FALSE;
+    return (boolean) ((u.uevent.knight_stalls & (1U << idx)) == 0);
+}
+
+boolean
+knight_stall_blocks(coordxy x, coordxy y)
+{
+    if (!knight_stall_locked(x, y))
+        return FALSE;
+    pline("This door will not yield.");
+    return TRUE;
+}
+
+boolean
+knight_in_unpaid_stall(coordxy x, coordxy y)
+{
+    int i;
+
+    if (!knight_home_here())
+        return FALSE;
+    for (i = 0; i < N_STALLS; i++)
+        if ((u.uevent.knight_stalls & (1U << i)) == 0
+            && x >= KX(stalls[i].x1) && x <= KX(stalls[i].x2)
+            && y >= stalls[i].y1 && y <= stalls[i].y2)
+            return TRUE;
+    return FALSE;
+}
+
+boolean
+knight_stall_open(coordxy x, coordxy y)
+{
+    int idx;
+    struct monst *keeper;
+    char qbuf[BUFSZ];
+
+    if (!knight_stall_locked(x, y))
+        return FALSE;
+    idx = stall_at_gate(x, y);
+    keeper = find_stablemaster();
+    if (!keeper) {
+        pline("This door will not yield.");
+        return TRUE;
+    }
+    Sprintf(qbuf, "\"This %s is thine for %d pieces of gold. Wilt thou buy?\"",
+            stalls[idx].steed, stalls[idx].price);
+    if (y_n(qbuf) != 'y') {
+        verbalize("As thou wilt. The stall shall wait for thee.");
+        return TRUE;
+    }
+    if (money_cnt(gi.invent) < (long) stalls[idx].price) {
+        verbalize("Thou hast not gold enough for this beast. Return when thy purse is fuller.");
+        return TRUE;
+    }
+    (void) money2mon(keeper, (long) stalls[idx].price);
+    u.uevent.knight_stalls |= (1U << idx);
+    levl[x][y].doormask = D_ISOPEN;
+    unblock_point(x, y);
+    newsym(x, y);
+    verbalize("Well chosen. The gate is open; take thy steed and ride in the Lord's service.");
+    return TRUE;
 }
 
 /* The outer pastures are the open ground that belongs to no room;

@@ -1674,6 +1674,8 @@ dochat(void)
         return ECMD_TIME;
     if (wayside_chat(mtmp))
         return ECMD_TIME;
+    if (knight_home_chat(mtmp))
+        return ECMD_TIME;
 
     /* sleeping monsters won't talk, except priests (who wake up) */
     if (helpless(mtmp) && !mtmp->ispriest) {
