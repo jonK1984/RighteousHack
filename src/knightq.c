@@ -8,6 +8,8 @@
 #define KX(c) ((coordxy) ((c) + 3))
 
 #define N_STALLS 4
+#define KNIGHT_SHOP_ARMOURY    1
+#define KNIGHT_SHOP_APOTHECARY 2
 
 struct stable_stall {
     coordxy gx, gy;     /* gate coordinates in plan space */
@@ -27,8 +29,16 @@ static const struct stable_stall stalls[N_STALLS] = {
 
 static const short pasture_mons[] = { PM_NEWT, PM_GECKO, PM_IGUANA };
 
+static const short armoury_stock[] = {
+    SADDLE, LANCE, LONG_SWORD, PLATE_MAIL, RING_MAIL, HELMET, LARGE_SHIELD,
+    GAUNTLETS_OF_DEXTERITY, GAUNTLETS_OF_POWER, GAUNTLETS_OF_FUMBLING,
+    HIGH_BOOTS, CARROT, APPLE
+};
+
 staticfn int stall_at_gate(coordxy, coordxy);
 staticfn struct monst *find_stablemaster(void);
+staticfn int knight_shop_kind(struct mkroom *);
+staticfn int knight_shk_kind(struct monst *);
 
 boolean
 knight_home_here(void)
@@ -159,6 +169,103 @@ knight_stall_open(coordxy x, coordxy y)
     newsym(x, y);
     verbalize("Well chosen. The gate is open; take thy steed and ride in the Lord's service.");
     return TRUE;
+}
+
+staticfn int
+knight_shop_kind(struct mkroom *sroom)
+{
+    if (!knight_home_here() || !sroom)
+        return 0;
+    if (sroom->lx == KX(5) && sroom->ly == 13
+        && sroom->hx == KX(14) && sroom->hy == 16)
+        return KNIGHT_SHOP_ARMOURY;
+    if (sroom->lx == KX(62) && sroom->ly == 14
+        && sroom->hx == KX(68) && sroom->hy == 16)
+        return KNIGHT_SHOP_APOTHECARY;
+    return 0;
+}
+
+staticfn int
+knight_shk_kind(struct monst *shkp)
+{
+    int rno;
+
+    if (!knight_home_here() || !shkp || !shkp->isshk)
+        return 0;
+    rno = ESHK(shkp)->shoproom - ROOMOFFSET;
+    if (rno < 0 || rno >= svn.nroom)
+        return 0;
+    return knight_shop_kind(&svr.rooms[rno]);
+}
+
+boolean
+knight_armoury_shk(struct monst *shkp)
+{
+    return (boolean) (knight_shk_kind(shkp) == KNIGHT_SHOP_ARMOURY);
+}
+
+boolean
+knight_apothecary_shk(struct monst *shkp)
+{
+    return (boolean) (knight_shk_kind(shkp) == KNIGHT_SHOP_APOTHECARY);
+}
+
+boolean
+knight_stock_shop(struct mkroom *sroom)
+{
+    int kind = knight_shop_kind(sroom);
+    struct obj *otmp;
+    coordxy sx, sy;
+
+    if (kind == KNIGHT_SHOP_ARMOURY) {
+        int slot = 0;
+
+        for (sx = sroom->lx; sx < sroom->hx; sx++) {
+            for (sy = sroom->ly; sy <= sroom->hy; sy++) {
+                if (!IS_ROOM(levl[sx][sy].typ))
+                    continue;
+                switch (slot++) {
+                case 0:
+                case 1:
+                    otmp = mksobj_at(CARROT, sx, sy, FALSE, FALSE);
+                    if (otmp) {
+                        otmp->quan = 10L;
+                        otmp->owt = weight(otmp);
+                    }
+                    break;
+                case 2:
+                case 3:
+                    otmp = mksobj_at(APPLE, sx, sy, FALSE, FALSE);
+                    if (otmp) {
+                        otmp->quan = 10L;
+                        otmp->owt = weight(otmp);
+                    }
+                    break;
+                case 4:
+                    otmp = mksobj_at(LANCE, sx, sy, FALSE, FALSE);
+                    if (otmp) {
+                        bless(otmp);
+                        otmp->spe = 2;
+                    }
+                    break;
+                case 5:
+                    (void) mksobj_at(SADDLE, sx, sy, FALSE, FALSE);
+                    break;
+                default:
+                    (void) mksobj_at(ROLL_FROM(armoury_stock), sx, sy,
+                                     TRUE, TRUE);
+                    break;
+                }
+            }
+        }
+        return TRUE;
+    }
+    if (kind == KNIGHT_SHOP_APOTHECARY) {
+        (void) mksobj_at(ANO_HEALING, KX(65), 15, FALSE, FALSE);
+        (void) mksobj_at(ANO_HEALING, KX(66), 15, FALSE, FALSE);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 /* The outer pastures are the open ground that belongs to no room;

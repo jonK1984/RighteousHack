@@ -776,6 +776,11 @@ stock_room(int shp_indx, struct mkroom *sroom)
                               || *in_rooms(m, n, 0)) ? ROOM : CORR;
     }
 
+    if (knight_stock_shop(sroom)) {
+        svl.level.flags.has_shop = TRUE;
+        return;
+    }
+
     if (svc.context.tribute.enabled && !svc.context.tribute.bookstock) {
         /*
          * Out of the number of spots where we're actually

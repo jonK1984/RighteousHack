@@ -841,7 +841,13 @@ u_entered_shop(char *enterstring)
     } else {
         if (!Deaf && !muteshk(shkp)) {
             set_voice(shkp, 0, 80, 0);
-            if (Is_berachah_level(&u.uz))
+            if (knight_apothecary_shk(shkp)) {
+                verbalize("Welcome to the King's apothecary. Here be anointing oils for the healing of wounds.");
+                eshkp->visitct++;
+            } else if (knight_armoury_shk(shkp)) {
+                verbalize("Welcome to The Armoury of Silene!");
+                eshkp->visitct++;
+            } else if (Is_berachah_level(&u.uz))
                 verbalize("Welcome to %s!",
                           berachah_shop_sign(rt));
             else
@@ -852,7 +858,13 @@ u_entered_shop(char *enterstring)
             if (Is_berachah_level(&u.uz))
                 eshkp->visitct++;
         } else {
-            if (Is_berachah_level(&u.uz))
+            if (knight_apothecary_shk(shkp))
+                You("enter the King's apothecary%s!",
+                    eshkp->visitct++ ? " again" : "");
+            else if (knight_armoury_shk(shkp))
+                You("enter The Armoury of Silene%s!",
+                    eshkp->visitct++ ? " again" : "");
+            else if (Is_berachah_level(&u.uz))
                 You("enter %s%s!", berachah_shop_sign(rt),
                     eshkp->visitct++ ? " again" : "");
             else
@@ -3019,6 +3031,8 @@ get_cost(
        from the multiplier/divisor calculation */
     if (shkp && ESHK(shkp)->surcharge)
         tmp += (tmp + 2L) / 3L;
+    if (knight_armoury_shk(shkp))
+        tmp *= 2L;
     return tmp;
 }
 

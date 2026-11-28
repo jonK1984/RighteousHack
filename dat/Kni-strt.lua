@@ -82,19 +82,23 @@ des.door("nodoor", 72, 19)
 local rooms = {
    { 09,06 },                                  -- stable
    { 03,02 }, { 07,02 }, { 11,02 }, { 15,02 }, -- the four stalls
-   { 10,15 },                                  -- the Armoury of Silene
    { 27,13 },                                  -- the Wayfarer's House
    { 38,02 }, { 72,02 }, { 38,18 }, { 72,18 }, -- the four spires
    { 50,12 },                                  -- courtyard
    { 50,07 },                                  -- throne room
    { 58,07 },                                  -- chapel
    { 66,05 },                                  -- treasury
-   { 64,15 },                                  -- apothecary
 }
 for _, r in ipairs(rooms) do
    des.region({ region = { r[1], r[2], r[1], r[2] }, type = "ordinary",
                 lit = 1, irregular = true, joined = false })
 end
+
+-- Shops: The Armoury of Silene (SW) and the King's Apothecary (SE keep).
+des.region({ region = { 05,13, 14,16 }, type = "shop", lit = 1,
+             filled = 1, joined = false })
+des.region({ region = { 62,14, 68,16 }, type = "potion shop", lit = 1,
+             filled = 1, joined = false })
 
 -- Doors
 des.door("locked", 03, 04)                     -- stall gate
