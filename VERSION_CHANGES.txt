@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+The Knight quest home is now King Constantine's castle in Silene, with its stable, armoury, wayfarer's house, keep, and six engraved signs. Only newts, geckos, and iguanas appear there, and only in the pastures. Its people and wares come later.
+
+2026-11-28
 A levitating or flying hero floats over bog and never sinks. The Guidebook lists the bog symbol.
 
 2026-11-28
