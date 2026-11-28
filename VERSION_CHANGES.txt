@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+The Knight quest goal level (Cave of the Dragon) now places Princess Isabel in Ixoth's cave alongside Ixoth and the riding blanket of the heavenly host, and shows Ixoth's blackout taunt screen on first entering the goal level.
+
+2026-11-28
 The Knight quest now has its three fixed-layout marsh mazes (Marsh's Edge, Deep Fen, Heart of the Marsh) between King Constantine's castle and the Cave of the Dragon, using bog terrain, six bog-free rest pockets per maze with two anointing oils of healing placed in pockets, per-maze enemy lists, and baby red dragons named "Ixoth's brood".
 
 2026-11-28

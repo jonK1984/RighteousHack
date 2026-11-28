@@ -1004,13 +1004,10 @@ Exploring further, you %x long gouges in the walls of %H.
 You know of only one creature that makes those kinds of marks...]],
       },
       goal_first = {
-         synopsis = "[You %x the entrance to a cavern inside a hill.]",
          output = "text",
-         text = [[As you exit the swamps, you %x before you a huge, gaping hole in the
-side of a hill.  From within, you smell the foul stench of carrion.
+         text = [["So, %p, the old king hath sent another of his tin-clad knights to die. I have feasted upon better men than thee, and their bones lie scattered in my cave.
 
-The pools on either side of the entrance are fouled with blood, and
-pieces of rusted metal and broken weapons show above the surface.]],
+The princess is mine, and thou shalt never take her from me. Come then, little knight. I shall burn the flesh from thee, and gnaw upon thy bones, and lay thy skull among the rest!"]],
       },
       goal_next = {
          text = "Again, you stand at the entrance to %ns lair.",
