@@ -1195,8 +1195,15 @@ makemon(
         && ptr != &mons[PM_SHEPHERD])
         return (struct monst *) 0;
 
-    /* if caller wants random location, do it here */
-    if (x == 0 && y == 0) {
+    /* The Knight's home spawns only small creatures, and only in the
+       outer pastures. */
+    if (anymon && x == 0 && y == 0 && knight_home_here()) {
+        if (!(ptr = knight_pasture_spawn(&cc)))
+            return (struct monst *) 0;
+        x = cc.x;
+        y = cc.y;
+    } else if (x == 0 && y == 0) {
+        /* if caller wants random location, do it here */
         fakemon.data = ptr; /* set up for goodpos */
         if (!makemon_rnd_goodpos(ptr ? &fakemon : (struct monst *) 0,
                                  gpflags, &cc))
@@ -1498,6 +1505,9 @@ makemon(
     if (allow_minvent && gm.migrating_objs)
         deliver_obj_to_mon(mtmp, 1, DF_NONE); /* in case of waiting items */
 
+    if (knight_marsh_maze_here() && mndx == PM_BABY_RED_DRAGON)
+        mtmp = christen_monst(mtmp, "Ixoth's brood");
+
     if (!gi.in_mklev) {
         newsym(mtmp->mx, mtmp->my); /* make sure the mon shows up */
         if (!(mmflags & MM_NOMSG)) {
@@ -1692,6 +1702,8 @@ rndmonst_adj(int minadj, int maxadj)
     int weight, totalweight, selected_mndx, zlevel, minmlev, maxmlev;
     boolean elemlevel, upper;
 
+    if (knight_marsh_maze_here())
+        return knight_marsh_rndmonst();
     if (u.uz.dnum == quest_dnum && rn2(7) && (ptr = qt_montype()) != 0)
         return ptr;
 

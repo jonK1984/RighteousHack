@@ -867,7 +867,8 @@ make_corpse(struct monst *mtmp, unsigned int corpseflags)
     case PM_VALKYRIE: case PM_WIZARD:
 
     case PM_LORD_CARNARVON: case PM_PELIAS: case PM_SHAMAN_KARNOV:
-    case PM_HIPPOCRATES: case PM_KING_ARTHUR: case PM_GRAND_MASTER:
+    case PM_HIPPOCRATES: case PM_KING_ARTHUR: case PM_KING_CONSTANTINE:
+    case PM_GRAND_MASTER:
     case PM_ARCH_PRIEST: case PM_ORION: case PM_MASTER_OF_THIEVES:
     case PM_LORD_SATO: case PM_TWOFLOWER: case PM_NORN:
     case PM_NEFERET_THE_GREEN: case PM_MINION_OF_HUHETOTL:
@@ -3145,6 +3146,11 @@ is_plot_npc(struct monst *mtmp)
         return TRUE;
     if (thorns_is_tempter(mtmp))
         return TRUE;
+    if (knight_is_stablemaster(mtmp) || knight_is_isabel(mtmp)
+        || knight_is_king(mtmp)
+        || (mtmp->mpeaceful
+            && (knight_is_guard(mtmp) || knight_is_captain(mtmp))))
+        return TRUE;
     if (mtmp->data == &mons[PM_ORACLE] || is_peter(mtmp))
         return TRUE;
     if (!has_mgivenname(mtmp))
@@ -3194,7 +3200,7 @@ mondead(struct monst *mtmp)
     boolean be_sad;
     int mndx;
 
-    if (peter_unhurt(mtmp))
+    if (peter_unhurt(mtmp) || knight_isabel_unhurt(mtmp))
         return;
     if (michael_stands(mtmp))
         return;
@@ -3397,7 +3403,7 @@ corpse_chance(
 void
 mondied(struct monst *mdef)
 {
-    if (peter_unhurt(mdef))
+    if (peter_unhurt(mdef) || knight_isabel_unhurt(mdef))
         return;
     mondead(mdef);
     if (!DEADMONSTER(mdef))
@@ -3437,7 +3443,7 @@ monstone(struct monst *mdef)
     coordxy x, y;
     boolean wasinside = FALSE;
 
-    if (peter_unhurt(mdef))
+    if (peter_unhurt(mdef) || knight_isabel_unhurt(mdef))
         return;
     if (wayside_villager_stands(mdef))
         return;
@@ -3535,7 +3541,7 @@ monkilled(
 {
     struct permonst *mptr;
 
-    if (peter_unhurt(mdef))
+    if (peter_unhurt(mdef) || knight_isabel_unhurt(mdef))
         return;
     if (wayside_villager_stands(mdef))
         return;
@@ -3653,7 +3659,7 @@ xkilled(
             nocorpse = (xkill_flags & XKILL_NOCORPSE) != 0,
             noconduct = (xkill_flags & XKILL_NOCONDUCT) != 0;
 
-    if (peter_unhurt(mtmp))
+    if (peter_unhurt(mtmp) || knight_isabel_unhurt(mtmp))
         return;
     if (wayside_villager_stands(mtmp))
         return;

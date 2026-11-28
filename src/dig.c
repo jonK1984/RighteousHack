@@ -512,7 +512,8 @@ dig(void)
         } else if (closed_door(dpx, dpy)) {
             if (peters_door_blocks(dpx, dpy) || sodom_door_blocks(dpx, dpy)
                 || pride_door_blocks(dpx, dpy)
-                || goodground_gate_blocks(dpx, dpy))
+                || goodground_gate_blocks(dpx, dpy)
+                || knight_stall_blocks(dpx, dpy))
                 return 0;
             Sprintf(digbuf, "You break through the door with your %s.",
                     simpleonames(uwep));

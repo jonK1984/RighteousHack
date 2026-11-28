@@ -10,6 +10,36 @@ RighteousHack will eventually replace lawful, neutral, and chaotic
 with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
+2026-11-28
+The Knight quest now uses King Constantine's approved verbatim quest text in dat/quest.lua (blackout first-greeting story window, XL-dependent follow-ups, return-without-victory encouragement, and removal of old Merlin/Camelot text).
+
+2026-11-28
+The Knight quest now adds the dedicated human female 'princess' monster species for Princess Isabel (unkillable; becomes a tame follower on #chat after Ixoth dies), places King Constantine and the sealed treasury holding the Lamp of God's Word in Silene (opened when Isabel is brought home to complete the quest), and implements the post-quest marriage Easter egg including the married attack refusal line.
+
+2026-11-28
+The Knight quest goal level (Cave of the Dragon) now places Princess Isabel in Ixoth's cave alongside Ixoth and the riding blanket of the heavenly host, and shows Ixoth's blackout taunt screen on first entering the goal level.
+
+2026-11-28
+The Knight quest now has its three fixed-layout marsh mazes (Marsh's Edge, Deep Fen, Heart of the Marsh) between King Constantine's castle and the Cave of the Dragon, using bog terrain, six bog-free rest pockets per maze with two anointing oils of healing placed in pockets, per-maze enemy lists, and baby red dragons named "Ixoth's brood".
+
+2026-11-28
+The Knight quest home now places the eight peaceful castle watchmen (two giving the marsh hint, six giving Silene lore on #chat) and the Captain of the Guards at the south road, who blocks the stairs and SE spire notch below XL 14 and steps aside at XL 14+.
+
+2026-11-28
+The Knight quest home now stocks The Armoury of Silene (with its saddles, lances, armor, carrots, apples, guaranteed minimum items, and 2x pricing) and the King's apothecary (two anointing oils of healing and its greeting).
+
+2026-11-28
+The King's Stable in the Knight quest home now holds its stablemaster and four tame steeds behind locked stall gates (pony 500, horses 2500 each, warhorse 7500). Opening a locked stall gate offers that beast for gold and opens its gate on payment.
+
+2026-11-28
+The Knight quest home is now King Constantine's castle in Silene, with its stable, armoury, wayfarer's house, keep, and six engraved signs. Only newts, geckos, and iguanas appear there, and only in the pastures. Its people and wares come later.
+
+2026-11-28
+A levitating or flying hero floats over bog and never sinks. The Guidebook lists the bog symbol.
+
+2026-11-28
+Add bog terrain for the coming Knight quest marshes. It looks like water in brown and anyone can walk on it; on foot it sometimes holds you for a turn, but a steed carries you over it. Lua maps write it as "b". No level uses it yet.
+
 2026-11-23
 The Good Ground is the last Road trial, in the Dungeons of Doom between Sodom and Tyre and the prophet. Climbing out of the dungeon with the cap, your soul, and that trial done opens the Planes. Old saves will not load.
 

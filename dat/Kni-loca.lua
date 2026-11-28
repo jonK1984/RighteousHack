@@ -1,137 +1,69 @@
--- NetHack Knight Kni-loca.lua	$NHDT-Date: 1652196005 2022/05/10 15:20:05 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.2 $
---	Copyright (c) 1989 by Jean-Christophe Collet
---	Copyright (c) 1991,92 by M. Stephenson
--- NetHack may be freely redistributed.  See license for details.
+-- NetHack Knight Kni-loca.lua
+-- RighteousHack: Heart of the Marsh (Knight quest marsh maze 3, locate).
 --
-des.level_init({ style = "solidfill", fg = " " });
+-- The plan below is the approved spec map, character for character.
+-- '}' in the spec plan is BOG terrain ('b' in des.map), never water.
 
-des.level_flags("mazelevel", "hardfloor")
+des.level_init({ style = "solidfill", fg = " " })
+des.level_flags("mazelevel", "noflip")
 
-des.level_init({ style="mines", fg=".", bg="P", smoothed=false, joined=true, lit=1, walled=false })
+local plan = [[
+---------------------------------------------------------------------------
+-<...}-..}.}...}}.-.}}}}-}..}.}}....-.-}.}.}}}}..}....}.-}}.-..}-}}.-.}.}}-
+-----.-}---------.-}-}---.-----}---}-.-}-----.---------}-.-.-.-}-.-}---.-.-
+-}...}-.}}....-..}-.-.-}..-...-}-.}.-}.}-}}}..-...-...-}..-...-.-.-}-.}.-.-
+-.-----.-------}---.-.-.---}---.-.-------.-----.-.-.-.---------.-.-}-.---.-
+-.-}.}-......}-...-.-..}-.}.-...-.-}}}.}-}-}.}-}-.-}-}..}}-...-...-.-.}.-}-
+-.-.-.--......-.-.-.-----.-}-.---}-.---}-.-.-}-}-.-}---.-.---.-----}-.-}-}-
+-.-.-..}......-}-.-...-}..-.-}..-}}.-}..-..}-.-.-.-}.}-.-.}......}-.-.-.-}-
+-.-.----......-}-}---.-}---.---}-------------.-}-}-----.----......-.---.-.-
+-.-...-......}-}-.-...-}..-.}}-.}|.......|.}-.}}-}}}}.-}}.}.......-..}-.-.-
+-.---.-----}-}---.-.-----.---}--.+...>...|-}-----.---.-.----.....----}-.-.-
+-}}.-.....-}-.-.......}}.}-..}}.-|.......|-..}..-.-.-.-.}.........}...-}-.-
+---}-.---.-.-.-.-.....---.---------------------.-.-.-}---------.-}-----.---
+-}}.-}-.....-}-.}.......}.-}}}.}..-...-.}..}.}-}-...-}-....}}.-}-}}.-}-.}.-
+-.-----.....-.---.....---.-......--.-}-.-----.-.--....-}-----.-}---.-.-.-}-
+-}-}.}-.....}}}.......}}-.-......}}}-...-}}...-}......-.-.-...-..}.}-...-}-
+-.-.-}-....------------.----.....}----------------....-}-.-.---}---------.-
+-}}}-.-.....-.}.-}.}.}-}}........}-}.........}..}......}.}-.-.-.-}}}}.-..}-
+-----.-----.-.-}-.-.-------.-.-}-.-}-------------.-.-------.-.-.-.---}-}-}-
+-.}.}.}.}.}}-.-}.}-.}.}}}.....-.-}}.}}}}..}.....-...}.}..}..-}}.}.-}}}..-.-
+---------------------------------------------------------------------------
+]]
 
-des.map([[
-xxxxxxxxx......xxxx...........xxxxxxxxxx
-xxxxxxx.........xxx.............xxxxxxxx
-xxxx..............................xxxxxx
-xx.................................xxxxx
-....................................xxxx
-.......................................x
-........................................
-xx...................................xxx
-xxxx..............................xxxxxx
-xxxxxx..........................xxxxxxxx
-xxxxxxxx.........xx..........xxxxxxxxxxx
-xxxxxxxxx.......xxxxxx.....xxxxxxxxxxxxx
-]]);
--- Dungeon Description
--- The Isle of Glass is a Tor rising out of the swamps surrounding it.
-des.region(selection.area(00,00,39,11), "lit")
--- The top area of the Tor is a holy site.
-des.region({ region={09,02, 27,09}, lit=1, type="temple", filled=2 })
--- Stairs
-des.stair("up", 38,0)
-des.stair("down", 18,05)
--- The altar atop the Tor and its attendant (creating altar makes the priest).
-des.altar({ x=17, y=05, align="neutral", type="shrine" })
--- Objects
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
--- Random traps
--- All of the avenues are guarded by magic except for the East.
--- South
-des.trap("magic",08,11)
-des.trap("magic",09,11)
-des.trap("magic",10,11)
-des.trap("magic",11,11)
-des.trap("magic",12,11)
-des.trap("magic",13,11)
-des.trap("magic",14,11)
-des.trap("magic",15,11)
-des.trap("magic",16,11)
-des.trap("magic",20,11)
-des.trap("magic",21,11)
-des.trap("magic",22,11)
-des.trap("magic",23,11)
-des.trap("magic",24,11)
-des.trap("magic",25,11)
-des.trap("magic",26,11)
-des.trap("magic",27,11)
-des.trap("magic",28,11)
--- West
-des.trap("magic",00,03)
-des.trap("magic",00,04)
-des.trap("magic",00,05)
-des.trap("magic",00,06)
--- North
-des.trap("magic",06,00)
-des.trap("magic",07,00)
-des.trap("magic",08,00)
-des.trap("magic",09,00)
-des.trap("magic",10,00)
-des.trap("magic",11,00)
-des.trap("magic",12,00)
-des.trap("magic",13,00)
-des.trap("magic",14,00)
-des.trap("magic",19,00)
-des.trap("magic",20,00)
-des.trap("magic",21,00)
-des.trap("magic",22,00)
-des.trap("magic",23,00)
-des.trap("magic",24,00)
-des.trap("magic",25,00)
-des.trap("magic",26,00)
-des.trap("magic",27,00)
-des.trap("magic",28,00)
-des.trap("magic",29,00)
-des.trap("magic",30,00)
-des.trap("magic",31,00)
-des.trap("magic",32,00)
--- Even so, there are magic "sinkholes" around.
-des.trap("anti magic")
-des.trap("anti magic")
-des.trap("anti magic")
-des.trap("anti magic")
-des.trap("anti magic")
-des.trap("anti magic")
-des.trap("anti magic")
--- Random monsters.
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ class = "i", peaceful=0 })
-des.monster({ class = "j", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
-des.monster({ class = "j", peaceful=0 })
+local rows = {}
+for line in plan:gmatch("[^\n]+") do
+   local out = {}
+   for x = 1, #line do
+      local c = line:sub(x, x)
+      if c == "}" then
+         c = "b"
+      elseif c == "<" or c == ">" then
+         c = "."
+      end
+      out[x] = c
+   end
+   rows[#rows + 1] = table.concat(out)
+end
+
+des.map({ halign = "center", valign = "center", map = table.concat(rows, "\n") })
+des.region(selection.area(00, 00, 74, 20), "lit")
+
+des.stair("up", 1, 1)
+des.stair("down", 37, 10)
+des.door({ state = "closed", x = 33, y = 10 })
+
+-- 6 bog-free rest pockets; place one anointing oil of healing in 2 of them.
+local pockets = {
+   { 10, 7 }, { 62, 9 }, { 19, 13 }, { 8, 14 }, { 30, 15 }, { 51, 15 }
+}
+local first = nh.rn2(#pockets) + 1
+local second = nh.rn2(#pockets - 1) + 1
+if second >= first then second = second + 1 end
+des.object({ id = "anointing oil of healing", coord = pockets[first] })
+des.object({ id = "anointing oil of healing", coord = pockets[second] })
+
+-- Initial monsters drawn from the Heart of the Marsh list via knight_marsh_rndmonst().
+for _ = 1, 8 do
+   des.monster()
+end

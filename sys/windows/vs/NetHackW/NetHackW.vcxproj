@@ -236,6 +236,7 @@
     <ClCompile Include="$(SrcDir)stony.c" />
     <ClCompile Include="$(SrcDir)thorns.c" />
     <ClCompile Include="$(SrcDir)goodground.c" />
+    <ClCompile Include="$(SrcDir)knightq.c" />
     <ClCompile Include="$(SrcDir)steedfire.c" />
     <ClCompile Include="$(SrcDir)heaven.c" />
     <ClCompile Include="$(SrcDir)endcut.c" />

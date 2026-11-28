@@ -166,7 +166,8 @@ picklock(void)
     if (gx.xlock.door && (peters_door_blocks(u.ux + u.dx, u.uy + u.dy)
                           || sodom_door_blocks(u.ux + u.dx, u.uy + u.dy)
                           || pride_door_blocks(u.ux + u.dx, u.uy + u.dy)
-                          || goodground_gate_blocks(u.ux + u.dx, u.uy + u.dy)))
+                          || goodground_gate_blocks(u.ux + u.dx, u.uy + u.dy)
+                          || knight_stall_blocks(u.ux + u.dx, u.uy + u.dy)))
         return (gx.xlock.usedtime = 0);
 
     You("succeed in %s.", lock_action());
@@ -748,7 +749,8 @@ pick_lock(
                 || peters_door_blocks(cc.x, cc.y)
                 || sodom_door_blocks(cc.x, cc.y)
                 || pride_door_blocks(cc.x, cc.y)
-                || goodground_gate_blocks(cc.x, cc.y))
+                || goodground_gate_blocks(cc.x, cc.y)
+                || knight_stall_blocks(cc.x, cc.y))
                 return PICKLOCK_LEARNED_SOMETHING;
 
             Sprintf(qbuf, "%s it%s%s?",
@@ -1001,6 +1003,8 @@ doopen_indir(coordxy x, coordxy y)
     if (sodom_door_blocks(cc.x, cc.y) || pride_door_blocks(cc.x, cc.y)
         || goodground_gate_blocks(cc.x, cc.y))
         return res;
+    if (knight_stall_open(cc.x, cc.y))
+        return ECMD_TIME;
 
     if (!(door->doormask & D_CLOSED)) {
         const char *mesg;
@@ -1285,7 +1289,8 @@ doorlock(struct obj *otmp, coordxy x, coordxy y)
     }
 
     if (peters_door_blocks(x, y) || sodom_door_blocks(x, y)
-        || pride_door_blocks(x, y) || goodground_gate_blocks(x, y))
+        || pride_door_blocks(x, y) || goodground_gate_blocks(x, y)
+        || knight_stall_blocks(x, y))
         return FALSE;
 
     switch (otmp->otyp) {

@@ -4072,6 +4072,24 @@
         M2_NOPOLY | M2_HUMAN | M2_PEACEFUL | M2_MALE,
         M3_WAITFORU | M3_INFRAVISIBLE,
         5, CLR_BROWN, SHEPHERD),
+    /* Knight's quest: Princess Isabel of Silene. */
+    MON(NAM("princess"), S_HUMAN,
+        LVL(12, 12, 10, 0, 0), (G_NOGEN | G_NOCORPSE),
+        A(NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+        SIZ(WT_HUMAN, 400, MS_HUMANOID, MZ_HUMAN), 0, 0,
+        M1_HUMANOID | M1_OMNIVORE,
+        M2_NOPOLY | M2_HUMAN | M2_PEACEFUL | M2_FEMALE | M2_STRONG,
+        M3_WAITFORU | M3_INFRAVISIBLE,
+        14, CLR_BRIGHT_MAGENTA, PRINCESS),
+    MON(NAM("King Constantine"), S_HUMAN,
+        LVL(20, 15, 0, 90, 20), (G_NOGEN | G_UNIQ),
+        A(ATTK(AT_WEAP, AD_PHYS, 4, 10), ATTK(AT_WEAP, AD_PHYS, 4, 10),
+          NO_ATTK, NO_ATTK, NO_ATTK, NO_ATTK),
+        SIZ(WT_HUMAN, 400, MS_LEADER, MZ_HUMAN), 0, 0,
+        M1_HUMANOID | M1_OMNIVORE,
+        M2_NOPOLY | M2_HUMAN | M2_PNAME | M2_PEACEFUL | M2_STRONG | M2_MALE
+            | M2_COLLECT | M2_MAGIC, M3_CLOSE | M3_INFRAVISIBLE,
+        24, HI_LORD, KING_CONSTANTINE),
 
     /*
      * mons_init() in monst.c adds a terminator here, mons[NUMMONS].

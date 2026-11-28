@@ -928,28 +928,9 @@ absence, yes?  How fare you upon your quest for the Amulet?"]],
    },
    Kni = {
       assignquest = {
-         synopsis = "[Pass through %i to reach %n.  Destroy %ni and return with %o.]",
+         synopsis = "[Pass through the marshes, slay %n, and bring Princess Isabel home.]",
          output = "text",
-         text = [["Ah, %p.  Thou art truly ready, as no %c before thee hath
-been.  Hear now Our words:
-
-"As thou noticed as thou approached %H, a great battle hath
-been fought recently in these fields.  Know thou that Merlin himself
-came to aid Us here as We battled the foul %n.  In the midst of that
-battle, %n struck Merlin a great blow, felling him.  Then, as Our
-forces were pressed back, %n stole %o.
-
-"We eventually turned the tide, but lost many %cP in doing so.
-Merlin was taken off by his apprentice, but hath not recovered.  We have
-been told that so long as %n possesseth %o,
-Merlin will not regain his health.
-
-"We hereby charge thee with this most important of duties:
-
-"Go forth from this place, to the fens, and there thou wilt find
-%i.  From there, thou must track down %n.  Destroy the
-beast, and return to Us %o.  Only then can
-We restore Merlin to health."]],
+         text = [["Thou art proven in battle, %p. Go down by the path at the south of my lands, where the Captain of my Guards keepeth the way. Pass through the poisoned marshes, slay the dragon Ixoth, and bring my daughter home. The Lord go with thee."]],
       },
       badalign = {
          synopsis = "[Go and do penance.  Return when you are truly %a.]",
@@ -961,13 +942,7 @@ pure mayst thou return hence."]],
       badlevel = {
          synopsis = "[You are not prepared to face %n.  Return when you are %Ra.]",
          output = "text",
-         text = [["Verily, %p, thou hast done well.  That thou hast survived thus
-far is a credit to thy valor, but thou art yet unprepared for
-the demands required as Our Champion.  %rA, no matter how
-pure, could never hope to defeat the foul %n.
-
-"Journey forth from this place, and hone thy skills.  Return to
-Our presence when thou hast attained the noble title of %R."]],
+         text = [["Yet thou art young in battle, %p, and the marshes would swallow thee. Go forth and gain experience, and grow in strength. When thou art proven, return to me, and I will send thee to deliver my daughter."]],
       },
       discourage = {
          "\"A mere %r can never withstand me!\"",
@@ -982,35 +957,20 @@ Our presence when thou hast attained the noble title of %R."]],
          "\"Call upon thy precious %d, %p.  It shall not avail thee.\"",
       },
       encourage = {
-         "\"Remember, %p, follow always the path of %d.\"",
-         "\"Though %n is verily a mighty foe, We have confidence in thy victory.\"",
-         "\"Beware, for %n hath surrounded %niself with hordes of foul creatures.\"",
-         "\"Great treasure, 'tis said, is hoarded in the lair of %n.\"",
-         "\"If thou possessest %o, %p, %ns magic shall therewith be thwarted.\"",
-         "\"The gates of %i are guarded by forces unseen, %p. Go carefully.\"",
-         "\"Return %o to Us quickly, %p.\"",
-         "\"Destroy %n, %p, else %H shall surely fall.\"",
-         "\"Call upon %d when thou art in need.\"",
-         "\"To find %i, thou must keep thy heart pure.\"",
+         "\"Isabel is yet in the dragon's keeping. Delay not, %p; the Lord go with thee.\"",
       },
       firsttime = {
-         synopsis = "[Signs of battle include long gouges in the walls of %H.]",
+         synopsis = "[Great scorch marks mar the walls of %H.]",
          output = "text",
-         text = [[You materialize in the shadows of %H.  Immediately, you notice
-that something is wrong.  The fields around the castle are trampled and
-withered, as if some great battle has been recently fought.
+         text = [[You arrive in the shadow of the Castle of Silene. Immediately, you notice that something is wrong. The pastures around the castle are withered, and the waters are foul, as if poisoned.
 
-Exploring further, you %x long gouges in the walls of %H.
-You know of only one creature that makes those kinds of marks...]],
+Exploring further, you see great scorch marks upon the walls of the castle. You know of only one creature that leaves such marks...]],
       },
       goal_first = {
-         synopsis = "[You %x the entrance to a cavern inside a hill.]",
          output = "text",
-         text = [[As you exit the swamps, you %x before you a huge, gaping hole in the
-side of a hill.  From within, you smell the foul stench of carrion.
+         text = [["So, %p, the old king hath sent another of his tin-clad knights to die. I have feasted upon better men than thee, and their bones lie scattered in my cave.
 
-The pools on either side of the entrance are fouled with blood, and
-pieces of rusted metal and broken weapons show above the surface.]],
+The princess is mine, and thou shalt never take her from me. Come then, little knight. I shall burn the flesh from thee, and gnaw upon thy bones, and lay thy skull among the rest!"]],
       },
       goal_next = {
          text = "Again, you stand at the entrance to %ns lair.",
@@ -1018,10 +978,9 @@ pieces of rusted metal and broken weapons show above the surface.]],
       gotit = {
          synopsis = "[You feel the magic of %o.]",
          output = "text",
-         text = [[As you pick up %o, you feel its protective fields
-form around your body.  You also feel a faint stirring in your mind, as
-if you are in two places at once, and in the second, you are waking from
-a long sleep.]],
+         text = [[As you lift the Riding Blanket of the Heavenly Host, you feel a deep peace settle upon you, and a strength not thine own. The blanket shimmereth softly, as if woven by the hands of angels.
+
+Thou hast what thou camest for. Now go and bring Isabel home to her father.]],
       },
       guardtalk_after = {
          "\"Hail, %p!  Verily, thou lookest well.\"",
@@ -1043,29 +1002,30 @@ a long sleep.]],
          text = [["Thou hast succeeded, We see, %p!  Now thou art commanded to take
 the Amulet to be sacrificed to %d in the Plane of Heaven.
 
-"Merlin hath counseled Us that thou must travel always upwards through
-the Planes of the Elements, to achieve this goal.
+"Travel always upwards through the Planes of the Elements, to achieve
+this goal.
 
 "Go with %d, %p."]],
       },
       killed_nemesis = {
          synopsis = "[%nC curses you as %nh dies.]",
          output = "text",
-         text = [[As %n sinks to the ground, blood gushing from %nj open mouth, %nh
-defiantly curses you and %l:
+         text = [[As Ixoth sinks to the ground, blood gushing from his open mouth, he defiantly curses you and King Constantine:
 
-    "Thou hast not won yet, %r.  By the gods, I shall return
-    and dog thy steps to the grave!"
+    "Thou hast not won yet, knight. I shall return and dog thy steps to the grave!"
 
-%nJ tail flailing madly, %n tries to crawl towards you, but slumps
-to the ground and dies in a pool of %nj own blood.]],
+His tail flailing madly, Ixoth tries to crawl towards you, but slumps to the ground and dies in a pool of his own blood.]],
       },
       leader_first = {
-         synopsis = "[%lC checks whether you are ready for a great undertaking.]",
+         synopsis = "[King Constantine tells of Silene, Ixoth, and Princess Isabel.]",
          output = "text",
-         text = [["Ah, %p.  We see thou hast received Our summons.
-We are in dire need of thy prowess.  But first, We must needs
-decide if thou art ready for this great undertaking."]],
+         text = [["Hear me, %p. In the days of my youth the land of Silene was green and fair, and her brooks ran clear.
+
+But there came up out of the marshes a great red dragon, whose name is Ixoth. His breath poisoned the waters, and the pastures withered, and the flocks and herds died in the fields. My people fled from the villages, and the land was laid waste.
+
+Then, upon a day of mourning, the beast came even unto my castle and carried away my daughter, the princess Isabel, fairest of all the maidens of Silene. He bore her into his cave beyond the poisoned marshes, and no knight who went after her hath returned.
+
+Many days have I fasted and prayed that the Lord would send a deliverer. And now thou art come. Blessed be the Lord, for I believe He hath sent thee."]],
       },
       leader_last = {
          synopsis = "[You are a disgrace as %ca.]",
@@ -1082,20 +1042,12 @@ Begone from Our sight!"]],
          text = "\"Once again, thou standest before Us, %p.  Art thou ready now?\"",
       },
       locate_first = {
-         synopsis = "[You have reached %i and can %x a shrine.]",
+         synopsis = "[You have reached %i.]",
          output = "text",
-         text = [[You stand at the foot of %i.  Atop, you can %x a shrine.
-Strange energies seem to be focused here, and the hair on the back of
-your neck stands on end.]],
+         text = [[You stand at the edge of the Heart of the Marsh. The bog lies still, and the air is heavy with the stench of the dragon.]],
       },
       locate_next = {
-         text = "Again, you stand at the foot of %i.",
-      },
-      nemesis_first = {
-         synopsis = "[%nC taunts you and issues a threat against %H.]",
-         output = "text",
-         text = [["Hah!  Another puny %c seeks death.  I shall dine well tonight,
-then tomorrow, %H shall fall!"]],
+         text = "Again, you stand at the edge of the Heart of the Marsh.",
       },
       nemesis_next = {
          text = "\"Again, thou challengest me, %r?  So be it.  Thou wilt die here.\"",
@@ -1108,22 +1060,12 @@ then tomorrow, %H shall fall!"]],
 puny %r.  Thou wilt die in agony!"]],
       },
       nexttime = {
-         text = "Once again you stand in the shadows of %H.",
+         text = "Once again, you stand before the Castle of Silene.",
       },
       offeredit = {
-         synopsis = "[%oC is yours now.  It will aid in your search for the Amulet.]",
+         synopsis = "[Go into the treasury and take the great Lamp of God's Word.]",
          output = "text",
-         text = [[As you approach %l, %lh beams at you and says:
-
-    "Well done!  Thou art truly the Champion of %H.  We
-    have received word that Merlin is recovering, and shall soon
-    rejoin Us.
-
-    "He hath instructed Us that thou art now to be the guardian of
-    %o.  He feeleth that thou mayst have need of
-    its powers in thine adventures.  It is Our wish that thou keepest
-    %o with thee as thou searchest for the fabled
-    Amulet of Yendor."]],
+         text = [["My daughter is restored to me! The Lord hath heard my prayer and sent thee, %p. In my prayers I have sensed a great destiny for thee. Go into the treasury and take the great Lamp of God's Word; let it guide thee in the way thou must go."]],
       },
       offeredit2 = {
          synopsis = "[You are the keeper of %o.  Return to %Z and find the Amulet.]",
@@ -1134,11 +1076,29 @@ to resume thy search for the Amulet.  %Z await thy
 return through the ancient portal that brought thee here."]],
       },
       othertime = {
-         text = [[Again, you stand before %H.  You vaguely sense that this
-may be the last time you stand before %l.]],
+         text = "Again, you stand before the Castle of Silene. Say hello to thine old friend King Constantine.",
+      },
+      othertime_married = {
+         text = "Again, you stand before the Castle of Silene. Say hello to thy father-in-law, King Constantine. Best wipe thy boots, lest Isabel see the mud.",
       },
       posthanks = {
-         text = "\"Well met, %p.  How goeth thy search for the Amulet of Yendor?\"",
+         text = "\"Well met, %p. How fareth thy journey? Isabel speaketh of thee often, thou knowest.\"",
+      },
+      posthanks_female = {
+         text = "\"Well met, %p. How fareth thy journey? The Lord go with thee.\"",
+      },
+      quest_portal = {
+         output = "pline",
+         text = [[You receive a faint message from %l:
+Thy help is urgently needed at %H! The dragon hath taken my daughter.
+Look for a ...al portal.
+You couldn't quite make out that last message.]],
+      },
+      quest_portal_again = {
+         text = "You again sense King Constantine pleading for help.",
+      },
+      quest_portal_demand = {
+         text = "You again sense King Constantine demanding thy attendance.",
       },
    },
    Mon = {

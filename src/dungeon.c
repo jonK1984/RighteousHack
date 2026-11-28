@@ -819,6 +819,10 @@ init_dungeon_levels(
             lvl_chain = get_table_str_opt(L, "chainlevel", NULL);
             lvl_base = get_table_int(L, "base");
             lvl_range = get_table_int_opt(L, "range", 0);
+            if (Role_if(PM_KNIGHT) && !strcmp(lvl_name, "x-loca")) {
+                lvl_base = 4;
+                lvl_range = 0;
+            }
             lvl_nlevels = get_table_int_opt(L, "nlevels", 0);
             lvl_chance = get_table_int_opt(L, "chance", 100);
             lvl_align = get_dgn_align(L);
@@ -1071,7 +1075,9 @@ init_dungeon_dungeons(
     free((genericptr) dgn_bonetag);
     free((genericptr) dgn_themerms);
 
-    if (dgn_range)
+    if (Role_if(PM_KNIGHT) && !strcmp(svd.dungeons[dngidx].dname, "The Quest"))
+        svd.dungeons[dngidx].num_dunlevs = 5;
+    else if (dgn_range)
         svd.dungeons[dngidx].num_dunlevs = (xint16) rn1(dgn_range, dgn_base);
     else
         svd.dungeons[dngidx].num_dunlevs = (xint16) dgn_base;

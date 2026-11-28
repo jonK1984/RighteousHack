@@ -520,6 +520,9 @@ explode(
                         peter_hero_rebuke();
                     if (cansee(xx, yy))
                         pline("%s is unharmed.", Monnam(mtmp));
+                } else if (knight_isabel_unhurt(mtmp)) {
+                    if (cansee(xx, yy))
+                        pline("%s is unharmed.", Monnam(mtmp));
                 } else {
                 itemdmg = destroy_items(mtmp, (int) adtyp, dam);
                 if (adtyp == AD_FIRE) {

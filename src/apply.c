@@ -549,6 +549,8 @@ magic_whistled(struct obj *obj)
            this avoids trap issues if you're on a trap location */
         if (!mtmp->mtame || mtmp == u.usteed)
             continue;
+        if (knight_in_unpaid_stall(mtmp->mx, mtmp->my))
+            continue;
         if (mtmp->mtrapped) {
             /* no longer in previous trap (affects mintrap) */
             mtmp->mtrapped = 0;

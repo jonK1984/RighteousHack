@@ -543,6 +543,9 @@ bhitm(struct monst *mtmp, struct obj *otmp)
                 peter_hero_rebuke();
                 if (canseemon(mtmp))
                     pline("%s is unharmed.", Monnam(mtmp));
+            } else if (knight_isabel_unhurt(mtmp)) {
+                if (canseemon(mtmp))
+                    pline("%s is unharmed.", Monnam(mtmp));
             } else {
                 mtmp->mhp -= dmg;
                 mtmp->mhpmax -= dmg;
@@ -4499,6 +4502,8 @@ zhitm(
             peter_hero_rebuke();
         return 0;
     }
+    if (knight_isabel_unhurt(mon))
+        return 0;
     debugpline3("zapped monster hp = %d (= %d - %d)", mon->mhp - tmp,
                 mon->mhp, tmp);
     mon->mhp -= tmp;
@@ -4927,6 +4932,8 @@ dobuzz(
             if (u.ustuck) {
                 if (peter_unhurt(u.ustuck))
                     peter_hero_rebuke();
+                else if (knight_isabel_unhurt(u.ustuck))
+                    ;
                 else
                     xkilled(u.ustuck, XKILL_GIVEMSG);
             }
@@ -5007,6 +5014,8 @@ dobuzz(
             if (type == ZT_PBOOK(ZT_DEATH)) {
                 if (peter_unhurt(mon))
                     peter_hero_rebuke();
+                else if (knight_isabel_unhurt(mon))
+                    ;
                 else
                     xkilled(mon, XKILL_GIVEMSG);
             } else if (!forcemiss && zap_hit(find_mac(mon), spell_type)) {
@@ -5625,7 +5634,9 @@ zap_over_floor(
         if (new_doormask >= 0) { /* door gets broken */
             if (peters_closet_door(x, y) || sodom_house_barred(x, y)
                 || hinnom_impassable_door(x, y)
-                || goodground_gate_closed(x, y)) {
+                || goodground_gate_closed(x, y)
+                || knight_stall_locked(x, y)
+                || knight_treasury_sealed(x, y)) {
                 if (see_it && goodground_gate_closed(x, y))
                     pline("The gate is shut.");
                 else if (see_it && !hinnom_impassable_door(x, y))
@@ -6337,6 +6348,11 @@ resist(struct monst *mtmp, char oclass, int damage, int tell)
         if (peter_unhurt(mtmp)) {
             if (!gm.m_using && !svc.context.mon_moving)
                 peter_hero_rebuke();
+            if (canseemon(mtmp))
+                pline("%s is unharmed.", Monnam(mtmp));
+            return resisted;
+        }
+        if (knight_isabel_unhurt(mtmp)) {
             if (canseemon(mtmp))
                 pline("%s is unharmed.", Monnam(mtmp));
             return resisted;

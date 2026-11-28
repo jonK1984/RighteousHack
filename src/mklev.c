@@ -1304,6 +1304,7 @@ makelevel(void)
                     stony_setup();
                 thorns_setup();
                 goodground_setup();
+                knight_home_setup();
             }
             if (on_jacobs_ladder(&u.uz))
                 jacob_set_portal();
@@ -1320,8 +1321,11 @@ makelevel(void)
         loc_lev = find_level(fillname);
 
         Sprintf(fillname, "%s-fil", gu.urole.filecode);
-        Strcat(fillname,
-                (u.uz.dlevel < loc_lev->dlevel.dlevel) ? "a" : "b");
+        if (Role_if(PM_KNIGHT))
+            Strcat(fillname, (u.uz.dlevel == 2) ? "a" : "b");
+        else
+            Strcat(fillname,
+                   (u.uz.dlevel < loc_lev->dlevel.dlevel) ? "a" : "b");
         makemaz(fillname);
     } else if (In_hell(&u.uz)
                 || (rn2(5) && u.uz.dnum == medusa_level.dnum
@@ -2536,7 +2540,10 @@ reveal_gates(void)
             levl[x][y].waslit = 1;
             levl[x][y].seenv = 0;
             if (IS_STWALL(typ)) {
-                levl[x][y].wall_info |= (W_NONDIGGABLE | W_NONPASSWALL);
+                /* Diggable. Clear the bit: |= would leave one already set.
+                   Passwall stays blocked. */
+                levl[x][y].wall_info |= W_NONPASSWALL;
+                levl[x][y].wall_info &= ~W_NONDIGGABLE;
                 block_point(x, y);
             } else {
                 unblock_point(x, y);

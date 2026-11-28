@@ -793,6 +793,8 @@ dochug(struct monst *mtmp)
         mtmp->mstrategy |= STRAT_WAITFORU;
         (void) peter_unhurt(mtmp);
     }
+    if (knight_is_isabel(mtmp))
+        (void) knight_isabel_unhurt(mtmp);
     /* Peaceful dwellers keep waiting. A hostile one, after the house
        is entered, is left awake so it can attack inside. */
     if (is_sodom_dweller(mtmp) && mtmp->mpeaceful)
@@ -1862,6 +1864,9 @@ m_move(struct monst *mtmp, int after)
         return MMOVE_NOTHING;
     /* Tempters stay on their stands. thorns_tick puts them back. */
     if (thorns_is_tempter(mtmp))
+        return MMOVE_NOTHING;
+    /* Peaceful Silene castle guards and Captain hold their posts. */
+    if (knight_holds_post(mtmp))
         return MMOVE_NOTHING;
 
     if (mtmp->mtrapped) {

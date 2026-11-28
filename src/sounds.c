@@ -1373,6 +1373,8 @@ domonnoise(struct monst *mtmp)
                 verbl_msg = "Aloha.";
                 break;
             default:
+                if (knight_isabel_follow_chat(mtmp))
+                    break;
                 pline_msg = "discusses dungeon exploration.";
                 break;
             }
@@ -1673,6 +1675,8 @@ dochat(void)
     if (goodground_chat(mtmp))
         return ECMD_TIME;
     if (wayside_chat(mtmp))
+        return ECMD_TIME;
+    if (knight_home_chat(mtmp))
         return ECMD_TIME;
 
     /* sleeping monsters won't talk, except priests (who wake up) */

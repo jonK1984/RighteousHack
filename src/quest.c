@@ -30,7 +30,10 @@ on_start(void)
         qt_pager("firsttime");
         Qstat(first_start) = TRUE;
     } else if ((u.uz0.dnum != u.uz.dnum) || (u.uz0.dlevel < u.uz.dlevel)) {
-        if (Qstat(not_ready) <= 2)
+        if (Role_if(PM_KNIGHT) && u.uevent.qcompleted)
+            qt_pager(u.uevent.knight_married ? "othertime_married"
+                                             : "othertime");
+        else if (Qstat(not_ready) <= 2)
             qt_pager("nexttime");
         else
             qt_pager("othertime");
@@ -90,8 +93,13 @@ on_goal(void)
 void
 onquest(void)
 {
-    if (u.uevent.qcompleted || Not_firsttime)
+    if (Not_firsttime)
         return;
+    if (u.uevent.qcompleted) {
+        if (Role_if(PM_KNIGHT) && Is_special(&u.uz) && Is_qstart(&u.uz))
+            on_start();
+        return;
+    }
     if (!Is_special(&u.uz))
         return;
 
@@ -249,6 +257,9 @@ finish_quest(struct obj *obj) /* quest artifact or thrown unique item or faux
         return;
     }
 
+    if (Role_if(PM_KNIGHT) && !u.uevent.qcompleted)
+        return;
+
     if (u.uhave.amulet) {
         /* has the amulet in inventory -- most likely the player has already
            completed the quest and stopped in on her way back up, but it's not
@@ -304,6 +315,9 @@ chat_with_leader(struct monst *mtmp)
     if (!mtmp->mpeaceful || Qstat(pissed_off))
         return;
 
+    if (Role_if(PM_KNIGHT) && knight_king_chat(mtmp))
+        return;
+
     /*  Rule 0: Cheater checks. */
     if (u.uhave.questart && !Qstat(met_nemesis))
         Qstat(cheater) = TRUE;
@@ -316,7 +330,11 @@ chat_with_leader(struct monst *mtmp)
         if (u.uhave.amulet)
             finish_quest((struct obj *) 0);
 
-        /* Rule 2: You've gone back before going for the amulet. */
+        /* Rule 2: You've gone back before going for the amulet.
+           Knight lines are both in Kni, so this never falls back
+           to the common Amulet text. */
+        else if (Role_if(PM_KNIGHT))
+            qt_pager(flags.female ? "posthanks_female" : "posthanks");
         else
             qt_pager("posthanks");
 
@@ -353,12 +371,14 @@ chat_with_leader(struct monst *mtmp)
         if (not_capable()) {
             qt_pager("badlevel");
             exercise(A_WIS, TRUE);
-            expulsion(FALSE);
+            if (!Role_if(PM_KNIGHT))
+                expulsion(FALSE);
         } else if ((purity = is_pure(TRUE)) < 0) {
             if (!Qstat(pissed_off)) {
                 com_pager("banished");
                 Qstat(pissed_off) = TRUE;
-                expulsion(FALSE);
+                if (!Role_if(PM_KNIGHT))
+                    expulsion(FALSE);
 
                 /* being expelled is hardly an achievement but none of the
                    other livelog classifications fit */
@@ -370,7 +390,8 @@ chat_with_leader(struct monst *mtmp)
             qt_pager("badalign");
             Qstat(not_ready) = 1;
             exercise(A_WIS, TRUE);
-            expulsion(FALSE);
+            if (!Role_if(PM_KNIGHT))
+                expulsion(FALSE);
         } else { /* You are worthy! */
             qt_pager("assignquest");
             exercise(A_WIS, TRUE);
@@ -425,9 +446,10 @@ nemesis_speaks(void)
     if (!Qstat(in_battle)) {
         if (u.uhave.questart)
             qt_pager("nemesis_wantsit");
-        else if (Qstat(made_goal) == 1 || !Qstat(met_nemesis))
-            qt_pager("nemesis_first");
-        else if (Qstat(made_goal) < 4)
+        else if (Qstat(made_goal) == 1 || !Qstat(met_nemesis)) {
+            if (!Role_if(PM_KNIGHT))
+                qt_pager("nemesis_first");
+        } else if (Qstat(made_goal) < 4)
             qt_pager("nemesis_next");
         else if (Qstat(made_goal) < 7)
             qt_pager("nemesis_other");

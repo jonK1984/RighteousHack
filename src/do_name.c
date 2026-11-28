@@ -978,6 +978,14 @@ x_monnam(
     } else if (is_heaven_seraph(mtmp)) {
         Strcat(buf, "seraph");
         name_at_start = FALSE;
+    } else if (mtmp->data == &mons[PM_BABY_RED_DRAGON] && has_mgivenname(mtmp)
+               && !strcmp(MGIVENNAME(mtmp), "Ixoth's brood")) {
+        Strcat(buf, MGIVENNAME(mtmp));
+        name_at_start = TRUE;
+    } else if (mtmp->data == &mons[PM_PRINCESS] && has_mgivenname(mtmp)
+               && !strcmp(MGIVENNAME(mtmp), "Princess Isabel")) {
+        Strcat(buf, MGIVENNAME(mtmp));
+        name_at_start = TRUE;
     } else if (do_name && has_mgivenname(mtmp)) {
         char *name = MGIVENNAME(mtmp);
 
@@ -1225,6 +1233,11 @@ distant_monnam(
                    || !strcmp(MGIVENNAME(mon), "scribe")
                    || !strcmp(MGIVENNAME(mon), "steward"))) {
         /* Far look uses called=TRUE, which would say "prisoner called baker". */
+        Strcpy(outbuf, MGIVENNAME(mon));
+    } else if (!Hallucination && has_mgivenname(mon)
+               && knight_home_here()
+               && (!strcmp(MGIVENNAME(mon), "stablemaster")
+                   || !strcmp(MGIVENNAME(mon), "Captain of the Guards"))) {
         Strcpy(outbuf, MGIVENNAME(mon));
     } else {
         Strcpy(outbuf, x_monnam(mon, article, (char *) 0, 0, TRUE));
