@@ -3101,7 +3101,7 @@ bog_step(void)
             u.uevent.bog_ridden = 1;
             pline("Thy steed beareth thee lightly over the bog.");
         }
-    } else if (!rn2(20)) {
+    } else if (!Levitation && !Flying && !rn2(20)) {
         pline("Thy feet sink into the bog.");
         /* -2, not -1: moveloop counts the next turn boundary first, so
            this costs the hero exactly one turn (as for ball dragging) */

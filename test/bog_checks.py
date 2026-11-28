@@ -80,6 +80,15 @@ class BogTerrainTests(unittest.TestCase):
         nums = [int(n) for n in re.findall(r"^# tile (\d+) ", other, re.M)]
         self.assertEqual(nums, list(range(len(nums))))
 
+    def test_guidebook(self):
+        self.assertIn("b\tS_blob\t(blob)\n}\tS_bog\t(bog)\n+\tS_book\t(spellbook)\n",
+                      read("doc/Guidebook.mn"))
+        self.assertIn("S\\textunderscore blob                    &\t(blob)\\\\\n"
+                      "\\textbraceright & S\\textunderscore bog                     &\t(bog)\\\\\n"
+                      "+ & S\\textunderscore book", read("doc/Guidebook.tex"))
+        self.assertIn("        }  S_bog                  (bog)\n",
+                      read("doc/Guidebook.txt"))
+
     def test_lua_map_character(self):
         lua = read("src/nhlua.c")
         self.assertIn("{ 'b', BOG },", lua)
@@ -95,7 +104,8 @@ class BogTerrainTests(unittest.TestCase):
         self.assertIn("u.uevent.bog_ridden = 1;", body)
         self.assertIn('pline("Thy steed beareth thee lightly over the bog.");',
                       body)
-        self.assertIn("} else if (!rn2(20)) {", body)
+        self.assertIn("} else if (!Levitation && !Flying && !rn2(20)) {", body)
+        self.assertEqual(body.count("pline("), 2)
         self.assertIn('pline("Thy feet sink into the bog.");', body)
         self.assertIn("nomul(-2);", body)
         self.assertIn('gn.nomovemsg = "";', body)
