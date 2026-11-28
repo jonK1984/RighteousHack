@@ -119,9 +119,13 @@ class BogTerrainTests(unittest.TestCase):
         self.assertIn("Bitfield(bog_ridden, 1);", you)
         self.assertIn("#define EDITLEVEL 20 ", read("include/patchlevel.h"))
 
-    def test_not_placed_yet(self):
+    def test_placed_only_in_knight_marsh_mazes(self):
+        marsh_mazes = {"Kni-fila.lua", "Kni-filb.lua", "Kni-loca.lua"}
         for lua in (ROOT / "dat").glob("*.lua"):
             text = lua.read_text(encoding="utf-8")
+            if lua.name in marsh_mazes:
+                self.assertIn('c = "b"', text, lua.name)
+                continue
             for blk in re.findall(r"\[\[(.*?)\]\]", text, re.S):
                 rows = [r for r in blk.split("\n") if r.strip()]
                 mapish = [r for r in rows if re.fullmatch(

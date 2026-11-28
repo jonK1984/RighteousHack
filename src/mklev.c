@@ -1321,8 +1321,11 @@ makelevel(void)
         loc_lev = find_level(fillname);
 
         Sprintf(fillname, "%s-fil", gu.urole.filecode);
-        Strcat(fillname,
-                (u.uz.dlevel < loc_lev->dlevel.dlevel) ? "a" : "b");
+        if (Role_if(PM_KNIGHT))
+            Strcat(fillname, (u.uz.dlevel == 2) ? "a" : "b");
+        else
+            Strcat(fillname,
+                   (u.uz.dlevel < loc_lev->dlevel.dlevel) ? "a" : "b");
         makemaz(fillname);
     } else if (In_hell(&u.uz)
                 || (rn2(5) && u.uz.dnum == medusa_level.dnum

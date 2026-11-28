@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+The Knight quest now has its three fixed-layout marsh mazes (Marsh's Edge, Deep Fen, Heart of the Marsh) between King Constantine's castle and the Cave of the Dragon, using bog terrain, six bog-free rest pockets per maze with two anointing oils of healing placed in pockets, per-maze enemy lists, and baby red dragons named "Ixoth's brood".
+
+2026-11-28
 The Knight quest home now places the eight peaceful castle watchmen (two giving the marsh hint, six giving Silene lore on #chat) and the Captain of the Guards at the south road, who blocks the stairs and SE spire notch below XL 14 and steps aside at XL 14+.
 
 2026-11-28

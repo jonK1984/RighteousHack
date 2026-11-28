@@ -29,6 +29,19 @@ static const struct stable_stall stalls[N_STALLS] = {
 
 static const short pasture_mons[] = { PM_NEWT, PM_GECKO, PM_IGUANA };
 
+static const short marsh_edge_mons[] = {
+    PM_NEWT, PM_GECKO, PM_IGUANA, PM_BABY_CROCODILE, PM_GIANT_BEETLE
+};
+
+static const short deep_fen_mons[] = {
+    PM_LIZARD, PM_BABY_CROCODILE, PM_WATER_MOCCASIN, PM_SNAKE,
+    PM_BABY_RED_DRAGON
+};
+
+static const short marsh_heart_mons[] = {
+    PM_CROCODILE, PM_COBRA, PM_PIT_VIPER, PM_BABY_RED_DRAGON
+};
+
 static const short armoury_stock[] = {
     SADDLE, LANCE, LONG_SWORD, PLATE_MAIL, RING_MAIL, HELMET, LARGE_SHIELD,
     GAUNTLETS_OF_DEXTERITY, GAUNTLETS_OF_POWER, GAUNTLETS_OF_FUMBLING,
@@ -71,6 +84,45 @@ boolean
 knight_home_here(void)
 {
     return (boolean) (Role_if(PM_KNIGHT) && Is_qstart(&u.uz));
+}
+
+boolean
+knight_marsh_maze_here(void)
+{
+    return (boolean) (Role_if(PM_KNIGHT) && In_quest(&u.uz)
+                      && u.uz.dlevel >= 2 && u.uz.dlevel <= 4);
+}
+
+struct permonst *
+knight_marsh_rndmonst(void)
+{
+    const short *list;
+    int count, i, n = 0;
+    short avail[8];
+
+    if (!knight_marsh_maze_here())
+        return (struct permonst *) 0;
+    switch (u.uz.dlevel) {
+    case 2:
+        list = marsh_edge_mons;
+        count = SIZE(marsh_edge_mons);
+        break;
+    case 3:
+        list = deep_fen_mons;
+        count = SIZE(deep_fen_mons);
+        break;
+    default:
+        list = marsh_heart_mons;
+        count = SIZE(marsh_heart_mons);
+        break;
+    }
+    for (i = 0; i < count; i++) {
+        if (!(svm.mvitals[list[i]].mvflags & G_GENOD))
+            avail[n++] = list[i];
+    }
+    if (!n)
+        return (struct permonst *) 0;
+    return &mons[avail[rn2(n)]];
 }
 
 staticfn int

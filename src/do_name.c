@@ -978,6 +978,10 @@ x_monnam(
     } else if (is_heaven_seraph(mtmp)) {
         Strcat(buf, "seraph");
         name_at_start = FALSE;
+    } else if (mtmp->data == &mons[PM_BABY_RED_DRAGON] && has_mgivenname(mtmp)
+               && !strcmp(MGIVENNAME(mtmp), "Ixoth's brood")) {
+        Strcat(buf, MGIVENNAME(mtmp));
+        name_at_start = TRUE;
     } else if (do_name && has_mgivenname(mtmp)) {
         char *name = MGIVENNAME(mtmp);
 

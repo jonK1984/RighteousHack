@@ -4195,6 +4195,8 @@ extern void goodground_sheep_died(struct monst *);
 extern int goodground_eat_fig(void);
 extern boolean goodground_chat(struct monst *);
 extern boolean knight_home_here(void);
+extern boolean knight_marsh_maze_here(void);
+extern struct permonst *knight_marsh_rndmonst(void);
 extern boolean knight_is_stablemaster(struct monst *);
 extern boolean knight_is_guard(struct monst *);
 extern boolean knight_is_captain(struct monst *);

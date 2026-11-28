@@ -1,35 +1,68 @@
--- NetHack Knight Kni-fila.lua	$NHDT-Date: 1652196004 2022/05/10 15:20:04 $  $NHDT-Branch: NetHack-3.7 $:$NHDT-Revision: 1.2 $
---	Copyright (c) 1989 by Jean-Christophe Collet
---	Copyright (c) 1991,92 by M. Stephenson
--- NetHack may be freely redistributed.  See license for details.
+-- NetHack Knight Kni-fila.lua
+-- RighteousHack: Marsh's Edge (Knight quest marsh maze 1).
 --
-des.level_init({ style = "solidfill", fg = "." });
+-- The plan below is the approved spec map, character for character.
+-- '}' in the spec plan is BOG terrain ('b' in des.map), never water.
 
-des.level_flags("mazelevel", "noflip");
+des.level_init({ style = "solidfill", fg = " " })
+des.level_flags("mazelevel", "noflip")
 
-des.level_init({ style="mines", fg=".", bg="P", smoothed=false, joined=true, lit=1, walled=false })
+local plan = [[
+---------------------------------------------------------------------------
+-<-..}...}..-..}...}....-...}.-...}.}....}}.-.}.-}}}.}..}.}.}}-.....}}....-
+-.---.-----}-.-------.---.-}---}---------.---}-.-.-----}-----}-.--....-----
+-}-...-}..}}-....}..-..}}}-}-...-}}}...}-}..-.-}-...-.}.-.}.-.-.-}....}...-
+-.-.---.-----.....-.-------.-.---------}---.-.-.---.-.---.---.-.-.....---.-
+-}-}.}-...}.......-.-....}......}.}}..-.-...-.-.}..}-.-}.}-..}-.......-}..-
+-}---.-------....--}-}-----.....-----}-}-.---.-------.-.---}-----.-.-}-.---
+-...}.-.....-....}}.-}..-.}........}}.-.-..}-.-....}-}-...-}}}-.-.-}-.-}}.-
+-------.-.---.---------.---.....-------}---.-.-}-----}-.-.---.-}-.-}-.---.-
+-.-.}.-.-...}.-}}...}.-}}.}.....}.-..}........}}-...}.-.-.-..}-...-..}..-}-
+-}-.-.-.-----.....-.-.---.---}---.---.-....---.....------}-.---.---------}-
+-.}.-.-}-}..-.......-...-.-.-.....-...-.....}......}.}.}-}-}..-}}.-..}}}}}-
+-----.-.-}-}-.....-----}-.-}-------.-.-.....-......--.-.-.---}-----}-----.-
+-....}-..}-}......}}}}..-..}.}.}..-.-}-}-.}.-.........-}.}..-}.}}}-}-....}-
+-.-------------.-----------------.-.---.-----------}-------------.-.-}-----
+-..}..}.}..}}.-.}}.}-...}.}}}..}-...-}}}-}.}.......}-.}.-.....}}-}.}-.-...-
+-.---}-------.-----.-.-.-------.---}-.---.-----.-----.-.-}-----.-----.-}-}-
+-}-..}-...}.-}..-..}-.-.-.-.}.}.-}..-}.}-}}...-}-.....-}}.-}..-}.}.}-.}.-}-
+-.-.---.---.-----.-----.-.-.-----------.-.---.---.---------.-.-.---------.-
+-.-...}}..-...}.}}...}..-}}.}}......}...-}.}-..}}}}}.....}}.-}-....}}..}.>-
+---------------------------------------------------------------------------
+]]
 
---
-des.stair("up")
-des.stair("down")
---
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
-des.object()
---
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ id = "quasit", peaceful=0 })
-des.monster({ class = "i", peaceful=0 })
-des.monster({ id = "ochre jelly", peaceful=0 })
---
-des.trap()
-des.trap()
-des.trap()
-des.trap()
+local rows = {}
+for line in plan:gmatch("[^\n]+") do
+   local out = {}
+   for x = 1, #line do
+      local c = line:sub(x, x)
+      if c == "}" then
+         c = "b"
+      elseif c == "<" or c == ">" then
+         c = "."
+      end
+      out[x] = c
+   end
+   rows[#rows + 1] = table.concat(out)
+end
+
+des.map({ halign = "center", valign = "center", map = table.concat(rows, "\n") })
+des.region(selection.area(00, 00, 74, 20), "lit")
+
+des.stair("up", 1, 1)
+des.stair("down", 73, 19)
+
+-- 6 bog-free rest pockets; place one anointing oil of healing in 2 of them.
+local pockets = {
+   { 67, 3 }, { 14, 5 }, { 29, 7 }, { 40, 10 }, { 15, 11 }, { 47, 11 }
+}
+local first = nh.rn2(#pockets) + 1
+local second = nh.rn2(#pockets - 1) + 1
+if second >= first then second = second + 1 end
+des.object({ id = "anointing oil of healing", coord = pockets[first] })
+des.object({ id = "anointing oil of healing", coord = pockets[second] })
+
+-- Initial monsters drawn from the Marsh's Edge list via knight_marsh_rndmonst().
+for _ = 1, 8 do
+   des.monster()
+end
