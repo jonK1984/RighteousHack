@@ -11,6 +11,9 @@ with two alignments, good and evil. Alignment still works as it
 does now until that change is made.
 
 2026-11-28
+The King's Stable in the Knight quest home now holds its stablemaster and four tame steeds behind locked stall gates (pony 500, horses 2500 each, warhorse 7500). Opening a locked stall gate offers that beast for gold and opens its gate on payment.
+
+2026-11-28
 The Knight quest home is now King Constantine's castle in Silene, with its stable, armoury, wayfarer's house, keep, and six engraved signs. Only newts, geckos, and iguanas appear there, and only in the pastures. Its people and wares come later.
 
 2026-11-28
