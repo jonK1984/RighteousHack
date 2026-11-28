@@ -4203,6 +4203,7 @@ extern boolean knight_is_captain(struct monst *);
 extern boolean knight_is_isabel(struct monst *);
 extern boolean knight_is_king(struct monst *);
 extern boolean knight_isabel_unhurt(struct monst *);
+extern boolean knight_isabel_follow_chat(struct monst *);
 extern boolean knight_holds_post(struct monst *);
 extern boolean knight_pasture_spot(coordxy, coordxy);
 extern struct permonst *knight_pasture_spawn(coord *);

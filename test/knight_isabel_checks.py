@@ -108,6 +108,36 @@ class KnightIsabelTests(unittest.TestCase):
     def test_editlevel_and_marriage_bit(self):
         self.assertIn("#define EDITLEVEL 20 ", read("include/patchlevel.h"))
         self.assertIn("Bitfield(knight_married, 1);", read("include/you.h"))
+        you = read("include/you.h")
+        self.assertIn("Bitfield(knight_isabel_forgive, 2);", you)
+        self.assertIn("Bitfield(knight_isabel_was_follow, 1);", you)
+        self.assertIn("Bitfield(knight_isabel_struck, 1);", you)
+
+    def test_angry_chat_forgives_and_a_blow_restarts_it(self):
+        kq = read("src/knightq.c")
+        for line in (
+            "Hmph! Leave me be, %s. Thou hast struck me!",
+            "Thou wast confused, %s? ... I suppose the dragon's den would addle anyone.",
+            "Oh, very well. I forgive thee, %s. But mind thy sword arm!",
+        ):
+            self.assertIn(line, kq)
+        self.assertIn("u.uevent.knight_isabel_forgive = 0;", kq)
+        self.assertIn("knight_isabel_hero_struck(mtmp);", kq)
+        self.assertIn("if (u.uevent.knight_isabel_was_follow)", kq)
+        self.assertIn("knight_isabel_follow(mtmp);", kq)
+        home = kq.split("knight_home_chat(", 1)[1].split("knight_treasury_sealed", 1)[0]
+        self.assertLess(home.index("knight_is_isabel(mtmp)"),
+                        home.index("!mtmp->mpeaceful"))
+
+    def test_following_lines_join_the_exploration_pool(self):
+        kq = read("src/knightq.c")
+        self.assertIn(
+            "Thou art braver than any knight in my father's court, %s.", kq)
+        self.assertIn(
+            "Stay close, %s. I feel safer when thou art near.", kq)
+        sounds = read("src/sounds.c")
+        self.assertIn('pline_msg = "discusses dungeon exploration.";', sounds)
+        self.assertIn("knight_isabel_follow_chat(mtmp)", sounds)
 
 
 if __name__ == "__main__":

@@ -179,11 +179,29 @@ knight_is_king(struct monst *mtmp)
                       && mtmp->data == &mons[PM_KING_CONSTANTINE]);
 }
 
+/* A landed blow from the hero. Called before her peaceful flag is
+   forced back on. A blow while she is already angry restarts the
+   #chat count and keeps the state saved from the first blow. */
+staticfn void
+knight_isabel_hero_struck(struct monst *mtmp)
+{
+    if (mtmp->mpeaceful)
+        u.uevent.knight_isabel_was_follow = (mtmp->mtame != 0);
+    u.uevent.knight_isabel_forgive = 0;
+    /* setmangry leaves a tame Isabel peaceful. Only an untame
+       Isabel turns hostile from the blow. */
+    u.uevent.knight_isabel_struck = (mtmp->mtame == 0);
+}
+
 boolean
 knight_isabel_unhurt(struct monst *mtmp)
 {
     if (!knight_is_isabel(mtmp))
         return FALSE;
+    /* Misses never get here. Monster blows run with mon_moving set
+       and do not restart the #chat count. */
+    if (!svc.context.mon_moving && !gm.m_using)
+        knight_isabel_hero_struck(mtmp);
     if (mtmp->mhpmax < 200)
         mtmp->mhpmax = 200;
     mtmp->mhp = mtmp->mhpmax;
@@ -312,11 +330,55 @@ knight_isabel_follow(struct monst *mtmp)
     set_malign(mtmp);
 }
 
+/* The state she had before the blow: following, or peaceful and waiting
+   so the rescue #chat and the King's scene still run as before. */
+staticfn void
+knight_isabel_calm(struct monst *mtmp)
+{
+    if (u.uevent.knight_isabel_was_follow) {
+        knight_isabel_follow(mtmp);
+        return;
+    }
+    mtmp->mpeaceful = 1;
+    mtmp->mtame = 0;
+    mtmp->mflee = 0;
+    mtmp->mfleetim = 0;
+    mtmp->mstrategy &= ~STRAT_WAITMASK;
+    mtmp->mstrategy |= STRAT_WAITFORU;
+    if (has_edog(mtmp))
+        free_edog(mtmp);
+    set_malign(mtmp);
+}
+
 staticfn boolean
 knight_isabel_chat(struct monst *mtmp)
 {
-    if (!knight_is_isabel(mtmp) || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
+    if (!knight_is_isabel(mtmp) || DEADMONSTER(mtmp))
         return FALSE;
+    /* The count lives on the hero, so it keeps climbing if he walks
+       away between the three #chats. */
+    if (!mtmp->mpeaceful) {
+        if (!u.uevent.knight_isabel_struck)
+            return FALSE;
+        if (u.uevent.knight_isabel_forgive == 0) {
+            verbalize("Hmph! Leave me be, %s. Thou hast struck me!",
+                      svp.plname);
+            u.uevent.knight_isabel_forgive = 1;
+            return TRUE;
+        }
+        if (u.uevent.knight_isabel_forgive == 1) {
+            verbalize("Thou wast confused, %s? ... I suppose the dragon's den would addle anyone.",
+                      svp.plname);
+            u.uevent.knight_isabel_forgive = 2;
+            return TRUE;
+        }
+        verbalize("Oh, very well. I forgive thee, %s. But mind thy sword arm!",
+                  svp.plname);
+        u.uevent.knight_isabel_forgive = 0;
+        u.uevent.knight_isabel_struck = 0;
+        knight_isabel_calm(mtmp);
+        return TRUE;
+    }
     if (u.uevent.qcompleted && knight_home_here()) {
         if (flags.female) {
             verbalize("Thou art as a sister to me, %s. God keep thee.",
@@ -367,6 +429,27 @@ knight_isabel_chat(struct monst *mtmp)
     return FALSE;
 }
 
+/* While she is following, one of these may replace the ordinary
+   dungeon exploration line. Other humanoid lines are left as they are. */
+boolean
+knight_isabel_follow_chat(struct monst *mtmp)
+{
+    if (!knight_is_isabel(mtmp) || !mtmp->mtame)
+        return FALSE;
+    switch (rn2(3)) {
+    case 1:
+        verbalize("Thou art braver than any knight in my father's court, %s.",
+                  svp.plname);
+        return TRUE;
+    case 2:
+        verbalize("Stay close, %s. I feel safer when thou art near.",
+                  svp.plname);
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
 boolean
 knight_king_chat(struct monst *mtmp)
 {
@@ -410,10 +493,13 @@ knight_king_chat(struct monst *mtmp)
 boolean
 knight_home_chat(struct monst *mtmp)
 {
-    if (!mtmp || DEADMONSTER(mtmp) || !mtmp->mpeaceful)
+    if (!mtmp || DEADMONSTER(mtmp))
         return FALSE;
+    /* Isabel answers even while angry, so the three #chats can run. */
     if (knight_is_isabel(mtmp))
         return knight_isabel_chat(mtmp);
+    if (!mtmp->mpeaceful)
+        return FALSE;
     if (!knight_home_here())
         return FALSE;
     if (knight_is_king(mtmp))

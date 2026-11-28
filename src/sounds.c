@@ -1373,6 +1373,8 @@ domonnoise(struct monst *mtmp)
                 verbl_msg = "Aloha.";
                 break;
             default:
+                if (knight_isabel_follow_chat(mtmp))
+                    break;
                 pline_msg = "discusses dungeon exploration.";
                 break;
             }

@@ -95,8 +95,13 @@ struct u_event {
     Bitfield(bog_ridden, 1);        /* a steed has carried the hero onto bog */
     Bitfield(knight_stalls, 4);     /* bit i: Knight stable stall i paid */
     Bitfield(knight_married, 1);    /* Knight married Princess Isabel */
+    Bitfield(knight_isabel_forgive, 2); /* 0..2 #chats while Isabel is angry */
+    Bitfield(knight_isabel_was_follow, 1); /* tame before the hero's blow */
+    Bitfield(knight_isabel_struck, 1); /* angry because the hero struck her */
     /* These bits sit in the word hinnom_fallen already opened.
-       The struct does not grow. EDITLEVEL stays 20. */
+       The struct does not grow. EDITLEVEL stays 20.
+       The three Isabel fields above use spare bits of that word.
+       Old saves still load, and those bits read as 0. */
 };
 
 /*
