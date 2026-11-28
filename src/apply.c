@@ -4536,7 +4536,6 @@ use_tears(struct obj **objp)
         return ECMD_OK;
     last = (obj->spe <= 1);
     pline("You remember the suffering of the children of Hinnom, and their tears become your own. Your mind is sharpened to a single purpose: the utter destruction of all evil. Nothing can harm you for four turns.");
-    pline("\"And God shall wipe away all tears from their eyes\" (Revelation 21:4 KJV)");
     set_itimeout(&Invulnerable, 4L);
     if (obj->spe > 0)
         obj->spe--;

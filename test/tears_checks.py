@@ -17,7 +17,7 @@ APPLY = (
     "become your own. Your mind is sharpened to a single purpose: the utter "
     "destruction of all evil. Nothing can harm you for four turns."
 )
-VERSE = (
+DROPPED_VERSE = (
     '\\"And God shall wipe away all tears from their eyes\\" '
     "(Revelation 21:4 KJV)"
 )
@@ -41,15 +41,16 @@ def between(text, start, end):
 class TearsText(unittest.TestCase):
     def test_approved_lines_and_no_old_quaff(self):
         use = between(APPLY_C, "use_tears(", "doapply(")
-        self.assertLess(use.index(APPLY), use.index(VERSE))
-        self.assertLess(use.index(VERSE), use.index(LAST))
+        self.assertLess(use.index(APPLY), use.index(LAST))
+        self.assertNotIn(DROPPED_VERSE, use)
+        self.assertNotIn(DROPPED_VERSE, APPLY_C)
         self.assertIn(FADE, TIMEOUT)
         drink = between(POTION, "dodrink(", "peffects(")
         self.assertIn(QUAFF, drink)
         tree = "\n".join(src(p) for p in (
             "src/potion.c", "src/apply.c", "src/timeout.c"))
         self.assertNotIn(OLD_QUAFF, tree)
-        self.assertNotIn("\u2014", APPLY + VERSE + FADE + LAST + QUAFF)
+        self.assertNotIn("\u2014", APPLY + FADE + LAST + QUAFF)
 
     def test_quaff_returns_before_the_elixir_is_used(self):
         drink = between(POTION, "dodrink(", "peffects(")
