@@ -1111,7 +1111,7 @@ hurtle(int dx, int dy, int range, boolean verbose)
     if (!range || (!dx && !dy) || u.ustuck)
         return; /* paranoia */
 
-    nomul(-range);
+    action_nomul(-range);
     gm.multi_reason = "moving through the air";
     gn.nomovemsg = ""; /* it just happens */
     if (verbose)
@@ -1409,7 +1409,7 @@ toss_up(struct obj *obj, boolean hitsroof)
             /* stone missile against hero in xorn form would have been
                harmless, but hitting a worn helmet negates that */
             harmless = FALSE;
-        } else if (petrifier && !Stone_resistance
+        } else if (petrifier && !Stone_resistance && !tears_ward()
                    && !(poly_when_stoned(gy.youmonst.data)
                         && polymon(PM_STONE_GOLEM))) {
  petrify:

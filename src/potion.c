@@ -7,6 +7,7 @@
 
 staticfn long itimeout(long);
 staticfn long itimeout_incr(long, int);
+staticfn boolean tears_affliction_slot(long *);
 staticfn void ghost_from_bottle(void);
 staticfn int drink_ok(struct obj *);
 staticfn void peffect_restore_ability(struct obj *);
@@ -70,12 +71,32 @@ itimeout_incr(long old, int incr)
     return itimeout((old & TIMEOUT) + (long) incr);
 }
 
+/* Negative statuses the tears ward refuses to start or extend.
+   A shorter timeout is a cure and is still applied. */
+staticfn boolean
+tears_affliction_slot(long *which)
+{
+    return (boolean) (which == &HStun || which == &HConfusion
+                      || which == &HBlinded || which == &HDeaf
+                      || which == &Sick || which == &Stoned
+                      || which == &Strangled || which == &Vomiting
+                      || which == &Glib || which == &Slimed
+                      || which == &HHallucination || which == &HFumbling
+                      || which == &HWounded_legs || which == &HSleepy
+                      || which == &HHunger || which == &HPolymorph);
+}
+
 /* set the timeout field of intrinsic `which' */
 void
 set_itimeout(long *which, long val)
 {
+    long capped = itimeout(val);
+
+    if (tears_ward() && tears_affliction_slot(which)
+        && capped > (*which & TIMEOUT))
+        return;
     *which &= ~TIMEOUT;
-    *which |= itimeout(val);
+    *which |= capped;
 }
 
 /* increment the timeout field of intrinsic `which' */
@@ -101,6 +122,8 @@ make_confused(long xtime, boolean talk)
 
     if (fear_blocks_affliction(xtime))
         return;
+    if (xtime && tears_ward())
+        return;
     if (Unaware)
         talk = FALSE;
 
@@ -120,6 +143,8 @@ make_stunned(long xtime, boolean talk)
     long old = HStun;
 
     if (fear_blocks_affliction(xtime))
+        return;
+    if (xtime && tears_ward())
         return;
     if (Unaware)
         talk = FALSE;
@@ -156,6 +181,8 @@ make_sick(long xtime,
     long old = Sick;
 
     if (fear_blocks_affliction(xtime))
+        return;
+    if (xtime && tears_ward())
         return;
 #if 0   /* tell player even if hero is unconscious */
     if (Unaware)
@@ -213,6 +240,8 @@ make_slimed(long xtime, const char *msg)
 
     if (fear_blocks_affliction(xtime))
         return;
+    if (xtime && tears_ward())
+        return;
 #if 0   /* tell player even if hero is unconscious */
     if (Unaware)
         msg = 0;
@@ -242,6 +271,8 @@ make_stoned(long xtime, const char *msg, int killedby, const char *killername)
 
     if (fear_blocks_affliction(xtime))
         return;
+    if (xtime && tears_ward())
+        return;
 #if 0   /* tell player even if hero is unconscious */
     if (Unaware)
         msg = 0;
@@ -265,6 +296,8 @@ make_vomiting(long xtime, boolean talk)
 
     if (fear_blocks_affliction(xtime))
         return;
+    if (xtime && tears_ward())
+        return;
     if (Unaware)
         talk = FALSE;
 
@@ -286,6 +319,8 @@ make_blinded(long xtime, boolean talk)
     const char *eyes;
 
     if (fear_blocks_affliction(xtime))
+        return;
+    if (xtime && tears_ward())
         return;
     /* we probe ahead in case the Eyes of the Overworld
        are or will be overriding blindness */
@@ -400,6 +435,8 @@ make_hallucinated(
 
     if (fear_blocks_affliction(xtime))
         return FALSE;
+    if (xtime && tears_ward())
+        return FALSE;
     if (Unaware)
         talk = FALSE;
 
@@ -471,6 +508,8 @@ make_deaf(long xtime, boolean talk)
 
     if (fear_blocks_affliction(xtime))
         return;
+    if (xtime && tears_ward())
+        return;
     if (Unaware)
         talk = FALSE;
 
@@ -487,6 +526,10 @@ make_deaf(long xtime, boolean talk)
 void
 make_glib(int xtime)
 {
+    /* A shorter timeout is a cure and still applies. */
+    if (tears_ward() && xtime > (int) (Glib & TIMEOUT))
+        return;
+
     disp.botl |= (!Glib ^ !!xtime);
     set_itimeout(&Glib, xtime);
     /* may change "(being worn)" to "(being worn; slippery)" or vice versa */
@@ -675,6 +718,11 @@ dodrink(void)
     otmp = getobj("drink", drink_ok, GETOBJ_NOFLAGS);
     if (!otmp)
         return ECMD_CANCEL;
+
+    if (otmp->otyp == POT_TEARS_OF_CHILDREN) {
+        pline("It would not be right to drink these.");
+        return ECMD_OK;
+    }
 
     /*
      * 3.6:  quan > 1 used to be left to useup(), but we need to
@@ -1519,8 +1567,8 @@ peffects(struct obj *otmp)
         peffect_water(otmp);
         break;
     case POT_TEARS_OF_CHILDREN:
-        pline("You feel the love of the children lift you up.");
-        pluslvl(FALSE);
+        /* #quaff is refused in dodrink() and does not reach here.
+           Eating the vial still uses it up, with no level gain. */
         break;
     case POT_BOOZE:
         peffect_booze(otmp);
@@ -2188,7 +2236,7 @@ potionbreathe(struct obj *obj)
         exercise(A_CON, TRUE);
         break;
     case POT_SICKNESS:
-        if (!Role_if(PM_HEALER) && !heaven_peace()) {
+        if (!Role_if(PM_HEALER) && !heaven_peace() && !tears_ward()) {
             if (Upolyd) {
                 if (u.mh <= 5)
                     u.mh = 1;
@@ -3072,6 +3120,8 @@ split_mon(
                                     : (const char *) s_suffix(mon_nam(mtmp)));
 
     if (mon == &gy.youmonst) {
+        if (tears_ward())
+            return (struct monst *) 0;
         if (u.mh > u.mhmax) /* sanity precaution */
             u.mh = u.mhmax;
         mtmp2 = (u.mh > 1) ? cloneu() : (struct monst *) 0;

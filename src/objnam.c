@@ -1562,6 +1562,11 @@ doname_base(
             ConcatF2(bp, 0, " (%d:%d)", (int) obj->recharged, obj->spe);
         break;
     case POTION_CLASS:
+        if (obj->otyp == POT_TEARS_OF_CHILDREN) {
+            if (known)
+                ConcatF1(bp, 0, " (%d/3)", (int) obj->spe);
+            break;
+        }
         if (obj->otyp == POT_OIL && obj->lamplit)
             Concat(bp, 0, " (lit)");
         break;

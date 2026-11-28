@@ -71,6 +71,10 @@
 
 /* Intrinsics only */
 #define Invulnerable u.uprops[INVULNERABLE].intrinsic /* [Tom] */
+/* Tears of the Children. The four turns live in the existing
+   INVULNERABLE timeout, so the save struct does not grow.
+   A permanent intrinsic with no timeout is not this ward. */
+#define tears_ward() ((Invulnerable & TIMEOUT) != 0)
 
 /*** Troubles ***/
 /* Pseudo-property */

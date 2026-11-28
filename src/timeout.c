@@ -674,9 +674,18 @@ nh_timeout(void)
         if ((upp->intrinsic & TIMEOUT) && !(--upp->intrinsic & TIMEOUT)) {
             kptr = find_delayed_killer((int) (upp - u.uprops));
             switch (upp - u.uprops) {
+            case INVULNERABLE:
+                pline("The holy resolve fades, and you feel mortal once more.");
+                break;
             case STONED:
                 if (heaven_peace()) {
                     heaven_spare_hero();
+                    break;
+                }
+                if (tears_ward()) {
+                    /* Already running. Hold it at 1 so it is not cured
+                       and does not kill during the ward. */
+                    upp->intrinsic = (upp->intrinsic & ~TIMEOUT) | 1L;
                     break;
                 }
                 if (kptr && kptr->name[0]) {
@@ -695,6 +704,10 @@ nh_timeout(void)
                     heaven_spare_hero();
                     break;
                 }
+                if (tears_ward()) {
+                    upp->intrinsic = (upp->intrinsic & ~TIMEOUT) | 1L;
+                    break;
+                }
                 slimed_to_death(kptr); /* done_timeout(TURNED_SLIME,SLIMED) */
                 break;
             case VOMITING:
@@ -703,6 +716,10 @@ nh_timeout(void)
             case SICK:
                 if (heaven_peace()) {
                     heaven_spare_hero();
+                    break;
+                }
+                if (tears_ward()) {
+                    upp->intrinsic = (upp->intrinsic & ~TIMEOUT) | 1L;
                     break;
                 }
                 /* hero might be able to bounce back from food poisoning,
@@ -907,6 +924,10 @@ nh_timeout(void)
                     heaven_spare_hero();
                     break;
                 }
+                if (tears_ward()) {
+                    upp->intrinsic = (upp->intrinsic & ~TIMEOUT) | 1L;
+                    break;
+                }
                 svk.killer.format = KILLED_BY;
                 Strcpy(svk.killer.name,
                        (u.uburied) ? "suffocation" : "strangulation");
@@ -969,6 +990,8 @@ nh_timeout(void)
 void
 fall_asleep(int how_long, boolean wakeup_msg)
 {
+    if (how_long < 0 && tears_ward())
+        return;
     if (how_long < 0 && svc.context.mon_moving && fear_protected())
         return;
     stop_occupation();

@@ -2727,6 +2727,8 @@ legs_in_no_shape(const char *for_what, /* jumping, kicking, riding */
 void
 set_wounded_legs(long side, int timex)
 {
+    if (tears_ward())
+        return;
     /* KMH -- STEED
      * If you are riding, your steed gets the wounded legs instead.
      * You still call this function, but don't lose hp.

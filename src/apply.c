@@ -50,6 +50,7 @@ staticfn void discard_broken_wand(void);
 staticfn void broken_wand_explode(struct obj *, int, int);
 staticfn int do_break_wand(struct obj *);
 staticfn int apply_ok(struct obj *);
+staticfn int use_tears(struct obj **);
 staticfn int flip_through_book(struct obj *);
 staticfn int flip_coin(struct obj *);
 staticfn boolean figurine_location_checks(struct obj *, coord *, boolean);
@@ -2447,7 +2448,7 @@ jump(int magic) /* 0=Physical, otherwise skill level */
          * the effects of landing on the final position.
          */
         teleds(cc.x, cc.y, TELEDS_NO_FLAGS);
-        nomul(-1);
+        action_nomul(-1);
         gm.multi_reason = "jumping around";
         gn.nomovemsg = "";
         morehungry(rnd(25));
@@ -4482,6 +4483,9 @@ apply_ok(struct obj *obj)
         return GETOBJ_SUGGEST;
 
     if (obj->oclass == POTION_CLASS) {
+        if (obj->otyp == POT_TEARS_OF_CHILDREN)
+            return GETOBJ_SUGGEST;
+
         /* permit applying unknown elixers, but don't suggest them */
         if (!obj->dknown || !objects[obj->otyp].oc_name_known)
             return GETOBJ_DOWNPLAY;
@@ -4518,6 +4522,32 @@ apply_ok(struct obj *obj)
        _EXCLUDE would yield "That is a silly thing to apply.",
        _EXCLUDE_SELECTABLE yields "Sorry, I don't know how to use that." */
     return GETOBJ_EXCLUDE_SELECTABLE;
+}
+
+/* #apply the Tears. One charge, four turns. The last charge
+   destroys the vial and clears *objp. */
+staticfn int
+use_tears(struct obj **objp)
+{
+    struct obj *obj = *objp;
+    boolean last;
+
+    if (!obj)
+        return ECMD_OK;
+    last = (obj->spe <= 1);
+    pline("You remember the suffering of the children of Hinnom, and their tears become your own. Your mind is sharpened to a single purpose: the utter destruction of all evil. Nothing can harm you for four turns.");
+    pline("\"And God shall wipe away all tears from their eyes\" (Revelation 21:4 KJV)");
+    set_itimeout(&Invulnerable, 4L);
+    if (obj->spe > 0)
+        obj->spe--;
+    if (last) {
+        pline("The last of the tears is spent, and the vial is gone.");
+        useup(obj);
+        *objp = (struct obj *) 0;
+    } else {
+        update_inventory();
+    }
+    return ECMD_TIME;
 }
 
 /* the #apply command, 'a' */
@@ -4685,6 +4715,9 @@ doapply(void)
         /*FALLTHRU*/
     case BRASS_LANTERN:
         use_lamp(obj);
+        break;
+    case POT_TEARS_OF_CHILDREN:
+        res = use_tears(&obj);
         break;
     case POT_OIL:
         light_cocktail(&obj);

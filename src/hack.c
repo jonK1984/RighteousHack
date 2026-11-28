@@ -3084,7 +3084,7 @@ domove_core(void)
     /* delay next move because of ball dragging */
     /* must come after we finished picking up, in spoteffects() */
     if (cause_delay) {
-        nomul(-2);
+        action_nomul(-2);
         gm.multi_reason = "dragging an iron ball";
         gn.nomovemsg = "";
     }
@@ -3105,7 +3105,7 @@ bog_step(void)
         pline("Thy feet sink into the bog.");
         /* -2, not -1: moveloop counts the next turn boundary first, so
            this costs the hero exactly one turn (as for ball dragging) */
-        nomul(-2);
+        action_nomul(-2);
         gn.nomovemsg = "";
     }
 }
@@ -3932,6 +3932,8 @@ wilderness_check(void)
                 u.uspare1--;
         }
         if (u.uspare1 <= 0L) {
+            if (tears_ward())
+                return;
             u.uspare1 = 0L;
             svk.killer.format = NO_KILLER_PREFIX;
             Strcpy(svk.killer.name,
@@ -5569,9 +5571,24 @@ end_running(boolean and_travel)
         gm.multi = 0;
 }
 
+/* Hero-chosen multi-turn actions (prayer, dressing, study) set this
+   so the tears ward does not treat them as paralysis. */
+static boolean nomul_is_action = FALSE;
+
+void
+action_nomul(int nval)
+{
+    nomul_is_action = TRUE;
+    nomul(nval);
+    nomul_is_action = FALSE;
+}
+
 void
 nomul(int nval)
 {
+    /* Paralysis, sleep, and other forced holds. */
+    if (nval < 0 && tears_ward() && !nomul_is_action)
+        return;
     /* A monster cannot freeze or slow the hero on the Fear path.
        The hero's own nomul, and a Psalm 91 elsewhere, are unchanged. */
     if (nval < 0 && svc.context.mon_moving && fear_protected())
@@ -5678,7 +5695,7 @@ losehp(int n, const char *knam, schar k_format)
         return;
     }
 #endif
-    if (n > 0 && (fear_protected() || heaven_peace()))
+    if (n > 0 && (fear_protected() || heaven_peace() || tears_ward()))
         return;
     disp.botl = TRUE; /* u.uhp or u.mh is changing */
     end_running(TRUE);

@@ -1264,6 +1264,7 @@ extern boolean crawl_destination(coordxy, coordxy);
 extern int monster_nearby(void);
 extern void end_running(boolean);
 extern void nomul(int);
+extern void action_nomul(int);
 extern void unmul(const char *);
 extern void showdamage(int);
 extern void losehp(int, const char *, schar) ;

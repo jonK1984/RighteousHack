@@ -186,6 +186,11 @@ restobj(NHFILE *nhfp, struct obj *otmp)
     unsigned omid = 0;
 
     Sfi_obj(nhfp, otmp, "obj");
+    /* Pre-rework vials were one-use elixirs with spe 0. Charges now
+       live in spe, and the vial is destroyed at 0, so a saved 0 is an
+       unused old vial and comes back as 3/3. The object layout is unchanged. */
+    if (otmp->otyp == POT_TEARS_OF_CHILDREN && otmp->spe <= 0)
+        otmp->spe = 3;
     otmp->lua_ref_cnt = 0;
     /* next object pointers are invalid; otmp->cobj needs to be left
        as is--being non-null is key to restoring container contents */

@@ -163,6 +163,8 @@ mpoisons_subj(
 void
 u_slow_down(void)
 {
+    if (tears_ward())
+        return;
     HFast = 0L;
     if (!Fast)
         You("slow down.");
@@ -1835,7 +1837,7 @@ gazemu(struct monst *mtmp, struct attack *mattk)
             return M_ATTK_AGR_DIED;
         }
         if (canseemon(mtmp) && couldsee(mtmp->mx, mtmp->my)
-            && !Stone_resistance && !Unaware) {
+            && !Stone_resistance && !tears_ward() && !Unaware) {
             You("meet %s gaze.", s_suffix(mon_nam(mtmp)));
             stop_occupation();
             if (poly_when_stoned(gy.youmonst.data) && polymon(PM_STONE_GOLEM))
@@ -1991,7 +1993,7 @@ gazemu(struct monst *mtmp, struct attack *mattk)
 void
 mdamageu(struct monst *mtmp, int n)
 {
-    if (fear_protected() || heaven_peace())
+    if (fear_protected() || heaven_peace() || tears_ward())
         return;
     if (n < 0) {
         impossible("mdamageu for negative damage? (%d)", n);

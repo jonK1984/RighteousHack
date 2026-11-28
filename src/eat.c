@@ -301,6 +301,8 @@ food_xname(struct obj *food, boolean the_pfx)
 staticfn void
 choke(struct obj *food)
 {
+    if (tears_ward())
+        return;
     /* only happens if you were satiated */
     if (u.uhs != SATIATED) {
         if (!food || food->otyp != AMULET_OF_STRANGULATION)
@@ -845,7 +847,7 @@ cprefx(int pm)
     }
 
     if (flesh_petrifies(&mons[pm])) {
-        if (!Stone_resistance
+        if (!Stone_resistance && !tears_ward()
             && !(poly_when_stoned(gy.youmonst.data)
                  && polymon(PM_STONE_GOLEM))) {
             /* if food was a tin, use it up early to keep it out of bones */
@@ -2448,6 +2450,8 @@ eataccessory(struct obj *otmp)
         case AMULET_OF_RESTFUL_SLEEP: { /* another bad idea! */
             long newnap = (long) rnd(100), oldnap = (HSleepy & TIMEOUT);
 
+            if (tears_ward())
+                break;
             if (!(HSleepy & FROMOUTSIDE))
                 accessory_has_effect(otmp);
             HSleepy |= FROMOUTSIDE;
@@ -3518,6 +3522,8 @@ newuhs(boolean incr)
                 newuhs(FALSE);
                 return;
             }
+            if (tears_ward())
+                return;
             u.uhs = STARVED;
             disp.botl = TRUE;
             bot();
@@ -3585,7 +3591,7 @@ newuhs(boolean incr)
         u.uhs = newhs;
         disp.botl = TRUE;
         bot();
-        if ((Upolyd ? u.mh : u.uhp) < 1) {
+        if ((Upolyd ? u.mh : u.uhp) < 1 && !tears_ward()) {
             You("die from hunger and exhaustion.");
             svk.killer.format = KILLED_BY;
             Strcpy(svk.killer.name, "exhaustion");
@@ -4184,7 +4190,7 @@ docook(void)
         otmp = splitobj(otmp, 1L);
     You("start cooking %s.", yname(otmp));
     cook_oid = otmp->o_id;
-    nomul(-3);
+    action_nomul(-3);
     gm.multi_reason = "cooking";
     gn.nomovemsg = cook_nomove;
     ga.afternmv = finish_cooking;

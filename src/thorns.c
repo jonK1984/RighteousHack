@@ -414,8 +414,12 @@ give_obj(int otyp, int quan, int spe, boolean blessed, boolean proof)
 static void
 drain_life(int n)
 {
-    int umax = u.uhpmax - n;
-    int ucur = u.uhp - n;
+    int umax, ucur;
+
+    if (tears_ward())
+        return;
+    umax = u.uhpmax - n;
+    ucur = u.uhp - n;
 
     if (umax < 1)
         umax = 1;
@@ -462,6 +466,8 @@ grant_life(int n)
 static void
 choke(void)
 {
+    if (tears_ward())
+        return;
     dying = TRUE;
     svk.killer.format = NO_KILLER_PREFIX;
     Strcpy(svk.killer.name, "Choked by the thorns of this world.");

@@ -125,6 +125,8 @@ adjattrib(
 
     if (Fixed_abil || !incr)
         return FALSE;
+    if (incr < 0 && tears_ward())
+        return FALSE;
 
     if ((ndx == A_INT || ndx == A_WIS) && uarmh && uarmh->otyp == DUNCE_CAP) {
         if (msgflg == 0)
@@ -224,7 +226,7 @@ losestr(int num, const char *knam, schar k_format)
     int ustr = ABASE(A_STR) - num, amt, dmg;
     boolean waspolyd = Upolyd;
 
-    if (heaven_peace())
+    if (heaven_peace() || tears_ward())
         return;
     if (num <= 0 || ABASE(A_STR) < ATTRMIN(A_STR)) {
         impossible("losestr: %d - %d", ABASE(A_STR), num);
@@ -324,6 +326,9 @@ poisoned(
     boolean thrown_weapon) /* thrown weapons are less deadly */
 {
     int i, loss, kprefix = KILLED_BY_AN;
+
+    if (tears_ward())
+        return;
     boolean blast = !strcmp(reason, "blast");
 
     /* inform player about being poisoned unless that's already been done;
@@ -491,6 +496,8 @@ void
 exercise(int i, boolean inc_or_dec)
 {
     debugpline0("Exercise:");
+    if (!inc_or_dec && tears_ward())
+        return;
     if (i == A_INT || i == A_CHA)
         return; /* can't exercise these */
 
@@ -1158,6 +1165,14 @@ minuhpmax(int altmin)
 void
 setuhpmax(int newmax, boolean even_when_polyd)
 {
+    if (tears_ward()) {
+        if (!Upolyd || even_when_polyd) {
+            if (newmax < u.uhpmax)
+                newmax = u.uhpmax;
+        } else if (newmax < u.mhmax) {
+            newmax = u.mhmax;
+        }
+    }
     if (!Upolyd || even_when_polyd) {
         if (newmax != u.uhpmax) {
             u.uhpmax = newmax;
