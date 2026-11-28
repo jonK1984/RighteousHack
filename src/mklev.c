@@ -2540,7 +2540,10 @@ reveal_gates(void)
             levl[x][y].waslit = 1;
             levl[x][y].seenv = 0;
             if (IS_STWALL(typ)) {
-                levl[x][y].wall_info |= (W_NONDIGGABLE | W_NONPASSWALL);
+                /* Diggable. Clear the bit: |= would leave one already set.
+                   Passwall stays blocked. */
+                levl[x][y].wall_info |= W_NONPASSWALL;
+                levl[x][y].wall_info &= ~W_NONDIGGABLE;
                 block_point(x, y);
             } else {
                 unblock_point(x, y);
