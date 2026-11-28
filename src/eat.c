@@ -147,6 +147,9 @@ static int getobj_else = 0;
 boolean
 is_edible(struct obj *obj)
 {
+    /* Not food. #eat uses the ordinary "You cannot eat that!" refusal. */
+    if (obj->otyp == POT_TEARS_OF_CHILDREN)
+        return FALSE;
     /* protect invocation tools but not Rider corpses (handled elsewhere)*/
     /* if (obj->oclass != FOOD_CLASS && obj_resists(obj, 0, 0)) */
     if (objects[obj->otyp].oc_unique)

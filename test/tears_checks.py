@@ -59,9 +59,17 @@ class TearsText(unittest.TestCase):
         self.assertIn("return ECMD_OK", after)
         self.assertNotIn("useup(", after)
 
-    def test_eating_grants_no_level(self):
-        case = between(POTION, "case POT_TEARS_OF_CHILDREN:", "case POT_BOOZE:")
-        self.assertNotIn("pluslvl", case)
+    def test_eat_uses_the_stock_refusal(self):
+        eat = src("src/eat.c")
+        edible = between(eat, "is_edible(", "init_uhunger(")
+        self.assertLess(edible.index("POT_TEARS_OF_CHILDREN"),
+                        edible.index("PM_FIRE_ELEMENTAL"))
+        self.assertIn("return FALSE",
+                      edible.split("POT_TEARS_OF_CHILDREN", 1)[1][:120])
+        self.assertIn('You("cannot eat that!");', eat)
+        effects = between(POTION, "\npeffects(", "\nhealup(")
+        self.assertNotIn("POT_TEARS_OF_CHILDREN", effects)
+        self.assertNotIn("pluslvl", effects)
 
 
 class TearsCharges(unittest.TestCase):

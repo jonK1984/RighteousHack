@@ -1566,10 +1566,6 @@ peffects(struct obj *otmp)
     case POT_WATER:
         peffect_water(otmp);
         break;
-    case POT_TEARS_OF_CHILDREN:
-        /* #quaff is refused in dodrink() and does not reach here.
-           Eating the vial still uses it up, with no level gain. */
-        break;
     case POT_BOOZE:
         peffect_booze(otmp);
         break;
