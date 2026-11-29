@@ -6,6 +6,7 @@
 /* Contains code for 'd', 'D' (drop), '>', '<' (up, down) */
 
 #include "hack.h"
+#include "dlb.h"
 
 staticfn boolean teleport_sink(void);
 staticfn void dosinkring(struct obj *);
@@ -2787,6 +2788,291 @@ heal_legs(
         if (how == 0)
             encumber_msg();
     }
+}
+
+/* #study. Essences reuse the eat-effect code. Unique items are the 28
+   entries in dat/study.txt, keyed by object type or artifact. */
+
+static int study_mode; /* 1 = essence, 2 = unique item */
+
+static const struct study_key {
+    const char *key;
+    int otyp;
+    int art;
+} study_keys[] = {
+    { "BURNT_OFFERING", BURNT_OFFERING, 0 },
+    { "ROCK_WITH_KEYHOLE", ROCK_WITH_KEYHOLE, 0 },
+    { "HIGH_PRIEST_CLOAK", HIGH_PRIEST_CLOAK, 0 },
+    { "SCR_SCHOLARS_SCROLL", SCR_SCHOLARS_SCROLL, 0 },
+    { "GRAND_GRIMOIRE", GRAND_GRIMOIRE, 0 },
+    { "SMOOTH_STONE_FROM_GIBRALTAR", SMOOTH_STONE_FROM_GIBRALTAR, 0 },
+    { "FIERY_PEBBLE_FROM_GIBRALTAR", FIERY_PEBBLE_FROM_GIBRALTAR, 0 },
+    { "PEBBLE_FROM_GIBRALTAR", PEBBLE_FROM_GIBRALTAR, 0 },
+    { "SCR_PETERS_SCROLL", SCR_PETERS_SCROLL, 0 },
+    { "PETER_NET", PETER_NET, 0 },
+    { "KEY_TO_SANCTUM", KEY_TO_SANCTUM, 0 },
+    { "KEY_TO_GATES", KEY_TO_GATES, 0 },
+    { "KEY_TO_BABYLON", KEY_TO_BABYLON, 0 },
+    { "POT_TEARS_OF_CHILDREN", POT_TEARS_OF_CHILDREN, 0 },
+    { "LAMP_OF_GODS_WORD", LAMP_OF_GODS_WORD, 0 },
+    { "PLAYER_SOUL", PLAYER_SOUL, 0 },
+    { "ART_SHIELD_OF_FAITH", 0, ART_SHIELD_OF_FAITH },
+    { "ART_HELMET_OF_SALVATION", 0, ART_HELMET_OF_SALVATION },
+    { "ART_SWORD_OF_THE_SPIRIT", 0, ART_SWORD_OF_THE_SPIRIT },
+    { "ART_BELT_OF_TRUTH", 0, ART_BELT_OF_TRUTH },
+    { "ART_PLATE_OF_RIGHTEOUSNESS", 0, ART_PLATE_OF_RIGHTEOUSNESS },
+    { "ART_SHOES_GOSPEL_OF_PEACE", 0, ART_SHOES_GOSPEL_OF_PEACE },
+    { "ART_STAFF_OF_SIGNS_AND_WONDERS", 0, ART_STAFF_OF_SIGNS_AND_WONDERS },
+    { "ART_SCARLET_CORD_OF_RAHAB", 0, ART_SCARLET_CORD_OF_RAHAB },
+    { "ART_GOLDEN_CENSER_OF_INCENSE", 0, ART_GOLDEN_CENSER_OF_INCENSE },
+    { "ART_HANDKERCHIEF_OF_THE_APOSTLE_PAUL", 0,
+      ART_HANDKERCHIEF_OF_THE_APOSTLE_PAUL },
+    { "ART_BLANKET_OF_THE_HEAVENLY_HOST", 0, ART_BLANKET_OF_THE_HEAVENLY_HOST },
+    { "ART_APOSTOLIC_WRITING_KIT", 0, ART_APOSTOLIC_WRITING_KIT },
+};
+
+staticfn const char *study_key_for(struct obj *);
+staticfn boolean study_is_unique(struct obj *);
+staticfn int study_count(boolean (*)(struct obj *));
+staticfn int study_ok(struct obj *);
+staticfn void study_strip(char *);
+staticfn void study_add(char *, size_t, const char *);
+staticfn boolean study_load(const char *, char *, size_t, char *, size_t,
+                            char *, size_t);
+staticfn void study_show(struct obj *, const char *, const char *);
+staticfn int study_unique(struct obj *);
+staticfn int study_pick_kind(int, int);
+
+staticfn const char *
+study_key_for(struct obj *obj)
+{
+    int i;
+
+    if (!obj)
+        return (const char *) 0;
+    for (i = 0; i < SIZE(study_keys); i++) {
+        if (study_keys[i].art) {
+            if (obj->oartifact == study_keys[i].art)
+                return study_keys[i].key;
+        } else if (!obj->oartifact && obj->otyp == study_keys[i].otyp) {
+            return study_keys[i].key;
+        }
+    }
+    return (const char *) 0;
+}
+
+staticfn boolean
+study_is_unique(struct obj *obj)
+{
+    return study_key_for(obj) != (const char *) 0;
+}
+
+staticfn int
+study_count(boolean (*pred)(struct obj *))
+{
+    struct obj *otmp;
+    int n = 0;
+
+    for (otmp = gi.invent; otmp; otmp = otmp->nobj)
+        if ((*pred)(otmp))
+            n++;
+    return n;
+}
+
+staticfn int
+study_ok(struct obj *obj)
+{
+    if (!obj)
+        return GETOBJ_EXCLUDE;
+    if (study_mode == 1)
+        return is_essence(obj) ? GETOBJ_SUGGEST : GETOBJ_EXCLUDE;
+    if (study_mode == 2)
+        return study_is_unique(obj) ? GETOBJ_SUGGEST : GETOBJ_EXCLUDE;
+    return GETOBJ_EXCLUDE;
+}
+
+staticfn void
+study_strip(char *s)
+{
+    char *p = strchr(s, '\n');
+
+    if (p) {
+        if (p > s && p[-1] == '\r')
+            p[-1] = '\0';
+        else
+            *p = '\0';
+    }
+}
+
+staticfn void
+study_add(char *buf, size_t buflen, const char *s)
+{
+    size_t used = strlen(buf);
+    size_t add = strlen(s);
+
+    if (used + add + 1 >= buflen) {
+        impossible("study text does not fit");
+        return;
+    }
+    Strcat(buf, s);
+}
+
+/* Read one study.txt entry. hint, lore, and props are caller buffers. */
+staticfn boolean
+study_load(const char *key, char *hint, size_t hintlen, char *lore,
+           size_t lorelen, char *props, size_t propslen)
+{
+    dlb *fp;
+    char line[4096];
+    char mark[80];
+    boolean in_entry = FALSE;
+    boolean ok = FALSE;
+
+    hint[0] = lore[0] = props[0] = '\0';
+    Sprintf(mark, "@%s", key);
+    fp = dlb_fopen("study.txt", "r");
+    if (!fp) {
+        impossible("Cannot open \"study.txt\".");
+        return FALSE;
+    }
+    while (dlb_fgets(line, (int) sizeof line, fp)) {
+        study_strip(line);
+        if (!line[0] || line[0] == '#')
+            continue;
+        if (!in_entry) {
+            if (!strcmp(line, mark))
+                in_entry = TRUE;
+            continue;
+        }
+        if (!strcmp(line, "@end")) {
+            ok = TRUE;
+            break;
+        }
+        if (!strncmp(line, "hint: ", 6)) {
+            if (strlen(line + 6) >= hintlen)
+                break;
+            Strcpy(hint, line + 6);
+        } else if (!strncmp(line, "lore: ", 6)) {
+            if (strlen(line + 6) >= lorelen)
+                break;
+            Strcpy(lore, line + 6);
+        } else if (!strncmp(line, "prop: ", 6)) {
+            size_t used = strlen(props);
+            size_t add = strlen(line + 6);
+
+            if (used && used + 1 < propslen)
+                Strcat(props, "\n");
+            used = strlen(props);
+            if (used + add + 1 >= propslen)
+                break;
+            Strcat(props, line + 6);
+        }
+    }
+    (void) dlb_fclose(fp);
+    if (!ok || !hint[0] || !lore[0]) {
+        impossible("study.txt has no usable entry for %s.", key);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Heading is the game's own identified name, not the database template. */
+staticfn void
+study_show(struct obj *obj, const char *lore, const char *props)
+{
+    char *text;
+    const char *name = doname(obj);
+
+    text = (char *) alloc(8192);
+    text[0] = '\0';
+    study_add(text, 8192, name);
+    study_add(text, 8192, "\n\nLore:\n");
+    study_add(text, 8192, lore);
+    if (props && *props) {
+        study_add(text, 8192, "\n\nProperties:\n");
+        study_add(text, 8192, props);
+    }
+    rh_text_window(text);
+    free((genericptr_t) text);
+}
+
+staticfn int
+study_unique(struct obj *obj)
+{
+    const char *key = study_key_for(obj);
+    char hint[BUFSZ];
+    char lore[4096];
+    char props[4096];
+
+    if (!key) {
+        impossible("study of an item that is not unique");
+        return ECMD_OK;
+    }
+    if (!study_load(key, hint, sizeof hint, lore, sizeof lore, props,
+                    sizeof props))
+        return ECMD_OK;
+    if (not_fully_identified(obj))
+        pline("%s", hint);
+    else
+        study_show(obj, lore, props);
+    return ECMD_TIME;
+}
+
+/* Both kinds: menu. One kind: that kind, with no menu. */
+staticfn int
+study_pick_kind(int ness, int nuniq)
+{
+    winid win;
+    anything any;
+    menu_item *selected;
+    int pick, kind;
+
+    if (!(ness && nuniq))
+        return ness ? 1 : 2;
+
+    selected = (menu_item *) 0;
+    kind = 0;
+    win = create_nhwindow(NHW_MENU);
+    start_menu(win, MENU_BEHAVE_STANDARD);
+    any = cg.zeroany;
+    any.a_int = 1;
+    add_menu(win, &nul_glyphinfo, &any, 'a', 0, ATR_NONE, NO_COLOR,
+             "an essence", MENU_ITEMFLAGS_NONE);
+    any.a_int = 2;
+    add_menu(win, &nul_glyphinfo, &any, 'b', 0, ATR_NONE, NO_COLOR,
+             "a unique item", MENU_ITEMFLAGS_NONE);
+    end_menu(win, "What do you want to study?");
+    pick = select_menu(win, PICK_ONE, &selected);
+    if (pick > 0) {
+        kind = selected[0].item.a_int;
+        free((genericptr_t) selected);
+    }
+    destroy_nhwindow(win);
+    return kind;
+}
+
+int
+dostudy(void)
+{
+    struct obj *otmp;
+    int ness, nuniq, kind;
+
+    ness = study_count(is_essence);
+    nuniq = study_count(study_is_unique);
+    if (!ness && !nuniq) {
+        pline("You have nothing of interest worth studying.");
+        return ECMD_OK;
+    }
+    kind = study_pick_kind(ness, nuniq);
+    if (!kind)
+        return ECMD_CANCEL;
+    study_mode = kind;
+    otmp = getobj("study", study_ok, GETOBJ_NOFLAGS);
+    if (!otmp)
+        return ECMD_CANCEL;
+    if (kind == 1)
+        return study_essence(otmp);
+    return study_unique(otmp);
 }
 
 /*do.c*/

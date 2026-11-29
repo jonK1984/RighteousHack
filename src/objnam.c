@@ -1988,6 +1988,15 @@ leaves_essence(struct permonst *ptr)
     return FALSE;
 }
 
+/* A corpse whose monster leaves an essence. #study consumes these. */
+boolean
+is_essence(struct obj *obj)
+{
+    if (obj->otyp != CORPSE || !ismnum(obj->corpsenm))
+        return FALSE;
+    return leaves_essence(&mons[obj->corpsenm]);
+}
+
 /* Humanoids, humans, and elves leave no meat. Exceptions:
    - Trolls still leave meat, because they revive from it.
    - The ape class (S_YETI), both forms of lycanthrope, Cyclops, and goblins.

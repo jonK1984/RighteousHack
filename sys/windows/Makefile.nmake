@@ -1765,6 +1765,7 @@ binary.tag: 	$(DAT)data $(DAT)rumors $(DAT)oracles $(DLB) \
 	copy /Y nhdat$(NHV) $(GAMEDIR)
 ! ELSE
 	copy $(DAT)bogusmon $(GAMEDIR)
+	copy $(DAT)study.txt $(GAMEDIR)
 	copy $(DAT)cmdhelp $(GAMEDIR)
 	copy $(DAT)data $(GAMEDIR)
 	copy $(DAT)engrave $(GAMEDIR)
@@ -2181,7 +2182,8 @@ $(DAT)porthelp: $(MSWSYS)porthelp
 nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	$(DAT)rumors $(DAT)help $(DAT)hh $(DAT)cmdhelp $(DAT)keyhelp \
 	$(DAT)history $(DAT)opthelp $(DAT)optmenu $(DAT)wizhelp $(DAT)porthelp \
-	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute
+	$(DAT)license $(DAT)engrave $(DAT)epitaph $(DAT)bogusmon $(DAT)tribute \
+	$(DAT)study.txt
 	@echo Building $@
 	@cd $(DAT)
 	@echo data >dlb.lst
@@ -2204,6 +2206,7 @@ nhdat$(NHV):	$(U)dlb.exe $(DAT)data $(DAT)oracles $(OPTIONS_FILE) $(LUA_FILES) \
 	@echo epitaph >>dlb.lst
 	@echo bogusmon >>dlb.lst
 	@echo tribute >>dlb.lst
+	@echo study.txt >>dlb.lst
 #	@for %%N in ($(luawildcards)) do dir /b %%N >>dlb.lst
 	@for %%N in (*.lua) do @echo %%N >>dlb.lst
 	@$(U)dlb cIf dlb.lst $(SRC)nhdat
@@ -2836,7 +2839,7 @@ binary:  envchk.tag libdir.tag ottydir$(TARGET_CPU).tag \
 		$(LUASRC)lua.h $(PDCDEP) \
 		$(INCL)nhlua.h $(OUTL)utility.tag \
 		$(DAT)data $(DAT)rumors $(DAT)oracles $(DAT)engrave \
-		$(DAT)epitaph $(DAT)bogusmon $(GAMEDIR)NetHack.exe \
+		$(DAT)epitaph $(DAT)bogusmon $(DAT)study.txt $(GAMEDIR)NetHack.exe \
 		$(GAMEDIR)NetHackW.exe $(SFCTOOLPKG) $(GAMEDIRDLLS) binary.tag
 	@echo NetHack is up to date.
 
