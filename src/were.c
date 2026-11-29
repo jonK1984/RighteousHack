@@ -231,6 +231,8 @@ you_unwere(boolean purify)
 void
 set_ulycn(int which)
 {
+    if (which != NON_PM && tears_ward())
+        return;
     u.ulycn = which;
     /* add or remove lycanthrope's innate intrinsics (Drain_resistance) */
     set_uasmon();

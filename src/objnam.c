@@ -1562,6 +1562,11 @@ doname_base(
             ConcatF2(bp, 0, " (%d:%d)", (int) obj->recharged, obj->spe);
         break;
     case POTION_CLASS:
+        if (obj->otyp == POT_TEARS_OF_CHILDREN) {
+            if (known)
+                ConcatF1(bp, 0, " (%d/3)", (int) obj->spe);
+            break;
+        }
         if (obj->otyp == POT_OIL && obj->lamplit)
             Concat(bp, 0, " (lit)");
         break;
@@ -1981,6 +1986,15 @@ leaves_essence(struct permonst *ptr)
         return TRUE;
 #endif
     return FALSE;
+}
+
+/* A corpse whose monster leaves an essence. #study consumes these. */
+boolean
+is_essence(struct obj *obj)
+{
+    if (obj->otyp != CORPSE || !ismnum(obj->corpsenm))
+        return FALSE;
+    return leaves_essence(&mons[obj->corpsenm]);
 }
 
 /* Humanoids, humans, and elves leave no meat. Exceptions:

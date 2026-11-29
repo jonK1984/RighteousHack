@@ -2259,7 +2259,7 @@ bury_you(void)
                       surface(u.ux, u.uy));
 
         u.uburied = TRUE;
-        if (!Strangled && !Breathless)
+        if (!Strangled && !Breathless && !tears_ward())
             Strangled = 6;
         under_ground(1);
     }

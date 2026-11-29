@@ -67,7 +67,7 @@ DIRPERM  = 0755
 #	Qt without X11; assumes GRAPHIC_TOMBSTONE:
 # VARDATND = nhtiles.bmp pet_mark.xbm pilemark.xbm rip.xpm
 
-VARDATD = bogusmon data engrave epitaph oracles options quest.lua rumors
+VARDATD = bogusmon data engrave epitaph oracles options quest.lua rumors study.txt
 VARDAT = $(VARDATD) $(VARDATND)
 
 #	Some versions of make use the SHELL environment variable as the
@@ -225,6 +225,9 @@ options: $(GAME)
 	( cd dat ; $(MAKE) options )
 
 quest.lua: $(GAME)
+
+# Source text in dat/. Not a makedefs product, so there is nothing to build.
+study.txt: $(GAME)
 
 spec_levs:
 	( cd dat ; $(MAKE) spec_levs )

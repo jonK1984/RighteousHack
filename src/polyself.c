@@ -174,7 +174,7 @@ check_strangling(boolean on)
         /* when Strangled is already set, polymorphing from one
            vulnerable form into another causes the counter to be reset */
         if (uamul && uamul->otyp == AMULET_OF_STRANGULATION
-            && can_be_strangled(&gy.youmonst)) {
+            && can_be_strangled(&gy.youmonst) && !tears_ward()) {
             Strangled = 6L;
             disp.botl = TRUE;
             Your("%s %s your %s!", simpleonames(uamul),
@@ -479,6 +479,11 @@ polyself(int psflags)
             isvamp = (is_vampire(gy.youmonst.data)
                       || is_vampshifter(&gy.youmonst)),
             controllable_poly = Polymorph_control && !(Stunned || Unaware);
+
+    /* Chosen polymorph and reverting to a base form still happen.
+       Monster, trap, and corpse changes do not. */
+    if (tears_ward() && !(psflags & (POLY_CONTROLLED | POLY_REVERT)))
+        return;
 
     if (Unchanging) {
         You("fail to transform!");
@@ -1755,7 +1760,8 @@ dogaze(void)
                  * works on the monster's turn, but for it to *not* have an
                  * effect would be too weird.
                  */
-                if (mtmp->data == &mons[PM_MEDUSA] && !mtmp->mcan) {
+                if (mtmp->data == &mons[PM_MEDUSA] && !mtmp->mcan
+                    && !tears_ward()) {
                     pline("Gazing at the awake %s is not a very good idea.",
                           l_monnam(mtmp));
                     /* as if gazing at a sleeping anything is fruitful... */

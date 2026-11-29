@@ -3494,7 +3494,7 @@ mhitm_ad_wrap(
                 }
             } else if (u.ustuck == magr) {
                 if (is_pool(magr->mx, magr->my) && !Swimming && !Amphibious
-                    && !Breathless) {
+                    && !Breathless && !tears_ward()) {
                     boolean moat = (levl[magr->mx][magr->my].typ != POOL)
                                    && !is_waterwall(magr->mx, magr->my)
                                    && !Is_medusa_level(&u.uz)
@@ -4195,7 +4195,7 @@ mhitm_ad_phys(
                 if (Half_physical_damage)
                     tmp = (tmp + 1) / 2;
 
-                if (!heaven_peace() && u.mh - tmp > 1
+                if (!heaven_peace() && !tears_ward() && u.mh - tmp > 1
                     && (objects[otmp->otyp].oc_material == IRON
                         /* relevant 'metal' objects are scalpel and tsurugi */
                         || objects[otmp->otyp].oc_material == METAL)
@@ -5217,7 +5217,7 @@ gulpum(struct monst *mdef, struct attack *mattk)
                         You("digest %s.", mon_nam(mdef));
                         if (Slow_digestion)
                             tmp *= 2;
-                        nomul(-tmp);
+                        action_nomul(-tmp);
                         gm.multi_reason = "digesting something";
                         gn.nomovemsg = msgbuf;
                         /* possible intrinsic once totally digested */

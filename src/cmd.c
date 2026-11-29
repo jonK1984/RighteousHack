@@ -1885,6 +1885,8 @@ struct ext_func_tab extcmdlist[] = {
               dosit, AUTOCOMPLETE, NULL },
     { '\0',   "stats", "show memory statistics",
               wiz_show_stats, IFBURIED | AUTOCOMPLETE | WIZMODECMD, NULL },
+    { '\0',   "study", "study an essence or a unique item",
+              dostudy, AUTOCOMPLETE, NULL },
     { C('z'), "suspend", "push game to background ('fg' to come back)",
               dosuspend_core, (IFBURIED | GENERALCMD | NOFUZZERCMD
 #ifndef SUSPEND

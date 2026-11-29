@@ -1401,7 +1401,7 @@ Mb_hit(struct monst *magr, /* attacker */
             if (youdefend) {
                 if (gy.youmonst.data != old_mdat)
                     *dmgptr = 0; /* rehumanized, so no more damage */
-                if (u.uenmax > 0) {
+                if (!tears_ward() && u.uenmax > 0) {
                     u.uenmax--;
                     if (u.uen > 0)
                         u.uen--;

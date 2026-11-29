@@ -3027,7 +3027,7 @@ use_container(
         (void) chest_trap(obj, HAND, FALSE);
         /* even if the trap fails, you've used up this turn */
         if (gm.multi >= 0) { /* in case we didn't become paralyzed */
-            nomul(-1);
+            action_nomul(-1);
             gm.multi_reason = "opening a container";
             gn.nomovemsg = "";
         }
@@ -4016,7 +4016,7 @@ tipcontainer_checks(
         (void) chest_trap(box, HAND, FALSE);
         /* even if the trap fails, you've used up this turn */
         if (gm.multi >= 0) { /* in case we didn't become paralyzed */
-            nomul(-1);
+            action_nomul(-1);
             gm.multi_reason = "tipping a container";
             gn.nomovemsg = "";
         }

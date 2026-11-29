@@ -1310,7 +1310,7 @@ use_crystal_ball(struct obj **optr)
      */
 
     You("peer into %s...", the(xname(obj)));
-    nomul(-rnd(charged ? 10 : 2));
+    action_nomul(-rnd(charged ? 10 : 2));
     gm.multi_reason = "gazing into a crystal ball";
     gn.nomovemsg = "";
 

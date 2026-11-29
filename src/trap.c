@@ -3872,7 +3872,7 @@ mintrap(struct monst *mtmp, unsigned mintrapflags)
 void
 instapetrify(const char *str)
 {
-    if (Stone_resistance)
+    if (Stone_resistance || tears_ward())
         return;
     if (poly_when_stoned(gy.youmonst.data) && polymon(PM_STONE_GOLEM))
         return;
@@ -4305,24 +4305,24 @@ dofiretrap(
         }
         if (alt > num)
             num = alt;
-        if (u.mhmax > mons[u.umonnum].mlevel)
+        if (!tears_ward() && u.mhmax > mons[u.umonnum].mlevel)
             u.mhmax -= rn2(min(u.mhmax, num + 1)), disp.botl = TRUE;
-        if (u.mh > u.mhmax)
+        if (!tears_ward() && u.mh > u.mhmax)
             u.mh = u.mhmax, disp.botl = TRUE;
         monstunseesu(M_SEEN_FIRE);
     } else {
         int uhpmin = minuhpmax(1), olduhpmax = u.uhpmax;
 
         num = d(2, 4);
-        if (u.uhpmax > uhpmin) {
+        if (!tears_ward() && u.uhpmax > uhpmin) {
             u.uhpmax -= rn2(min(u.uhpmax, num + 1)), disp.botl = TRUE;
         } /* note: no 'else' here */
-        if (u.uhpmax < uhpmin) {
+        if (!tears_ward() && u.uhpmax < uhpmin) {
             setuhpmax(min(olduhpmax, uhpmin), FALSE); /* sets disp.botl */
             if (!Drain_resistance)
                 losexp(NULL); /* never fatal when 'drainer' is Null */
         }
-        if (u.uhp > u.uhpmax)
+        if (!tears_ward() && u.uhp > u.uhpmax)
             u.uhp = u.uhpmax, disp.botl = TRUE;
         monstunseesu(M_SEEN_FIRE);
     }
@@ -5116,9 +5116,9 @@ drown(void)
 
     water_damage_chain(gi.invent, FALSE);
 
-    if (u.umonnum == PM_GREMLIN && rn2(3)) {
+    if (!tears_ward() && u.umonnum == PM_GREMLIN && rn2(3)) {
         (void) split_mon(&gy.youmonst, (struct monst *) 0);
-    } else if (u.umonnum == PM_IRON_GOLEM) {
+    } else if (!tears_ward() && u.umonnum == PM_IRON_GOLEM) {
         You("rust!");
         i = Maybe_Half_Phys(d(2, 6));
         if (u.mhmax > i)
@@ -5134,8 +5134,8 @@ drown(void)
         unleash_all();
     }
 
-    if (Amphibious || Breathless || Swimming) {
-        if (Amphibious || Breathless) {
+    if (Amphibious || Breathless || Swimming || tears_ward()) {
+        if (Amphibious || Breathless || tears_ward()) {
             if (flags.verbose)
                 pline("But you aren't drowning.");
             if (!Is_waterlevel(&u.uz)) {
@@ -5234,6 +5234,9 @@ drain_en(int n, boolean max_already_drained)
 {
     const char *mesg;
     char punct = max_already_drained ? '!' : '.';
+
+    if (tears_ward())
+        return;
 
     /*
      * FIXME?
@@ -6842,7 +6845,7 @@ lava_effects(void)
     if (likes_lava(gy.youmonst.data))
         return FALSE;
 
-    usurvive = Fire_resistance || (Wwalking && dmg < u.uhp);
+    usurvive = Fire_resistance || tears_ward() || (Wwalking && dmg < u.uhp);
     /*
      * A timely interrupt might manage to salvage your life
      * but not your gear.  For scrolls and potions this
@@ -7035,7 +7038,7 @@ sink_into_lava(void)
            * not whether he or she is currently sinking */
     } else if (!is_lava(u.ux, u.uy)) {
         reset_utrap(FALSE); /* this shouldn't happen either */
-    } else if (!u.uinvulnerable) {
+    } else if (!u.uinvulnerable && !tears_ward()) {
         /* ordinarily we'd have to be fire resistant to survive long
            enough to become stuck in lava, but it can happen without
            resistance if water walking boots allow survival and then

@@ -1047,6 +1047,8 @@ forget(int howmuch)
 {
     struct monst *mtmp;
 
+    if (tears_ward())
+        return;
     if (Punished)
         u.bc_felt = 0; /* forget felt ball&chain */
 
@@ -2779,7 +2781,7 @@ do_class_genocide(void)
                         /* current shifted form or base vampire form */
                         && (i == u.umonnum || i == gy.youmonst.cham))
                         polyself(POLY_REVERT); /* vampshifter to vampire */
-                    if (Upolyd && i == u.umonnum) {
+                    if (Upolyd && i == u.umonnum && !tears_ward()) {
                         u.mh = -1;
                         if (Unchanging) {
                             if (!feel_dead++)
@@ -2793,7 +2795,8 @@ do_class_genocide(void)
                     /* Self-genocide if it matches either your race
                        or role.  Assumption:  male and female forms
                        share same monster class. */
-                    if (i == gu.urole.mnum || i == gu.urace.mnum) {
+                    if ((i == gu.urole.mnum || i == gu.urace.mnum)
+                        && !tears_ward()) {
                         u.uhp = -1;
                         if (Upolyd) {
                             if (!feel_dead++)
@@ -2991,7 +2994,7 @@ do_genocide(
         pline("Wiped out %s%s.", which,
               (*which != 'a') ? buf : makeplural(buf));
 
-        if (killplayer) {
+        if (killplayer && !tears_ward()) {
             u.uhp = -1;
             if (how & PLAYER) {
                 svk.killer.format = KILLED_BY;

@@ -1049,6 +1049,21 @@ done(int how)
         heaven_spare_hero();
         return;
     }
+    /* Any death that slipped past the application hooks. Quit, panic,
+       escape, and ascension still finish the game. No new message. */
+    if (tears_ward() && how != ASCENDED && how != QUIT && how != ESCAPED
+        && how != PANICKED
+#ifdef HANGUPHANDLING
+        && !program_state.done_hup
+#endif
+        && !program_state.panicking) {
+        if (u.uhp < 1)
+            u.uhp = 1;
+        if (Upolyd && u.mh < 1)
+            u.mh = 1;
+        disp.botl = TRUE;
+        return;
+    }
     if (how != QUIT && how != ASCENDED && in_wilderness() && dunlev(&u.uz) == 3) {
         struct obj *otmp;
 

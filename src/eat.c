@@ -43,6 +43,9 @@ staticfn void eataccessory(struct obj *);
 staticfn const char *foodword(struct obj *);
 staticfn int tin_variety(struct obj *, boolean);
 staticfn boolean maybe_cannibal(int, boolean);
+
+/* Set while #study applies corpse effects, so the meal-taste line is skipped. */
+static boolean studying_essence = FALSE;
 staticfn int eat_ok(struct obj *);
 staticfn int offer_ok(struct obj *);
 staticfn int tin_ok(struct obj *);
@@ -147,6 +150,9 @@ static int getobj_else = 0;
 boolean
 is_edible(struct obj *obj)
 {
+    /* Not food. #eat uses the ordinary "You cannot eat that!" refusal. */
+    if (obj->otyp == POT_TEARS_OF_CHILDREN)
+        return FALSE;
     /* protect invocation tools but not Rider corpses (handled elsewhere)*/
     /* if (obj->oclass != FOOD_CLASS && obj_resists(obj, 0, 0)) */
     if (objects[obj->otyp].oc_unique)
@@ -301,6 +307,8 @@ food_xname(struct obj *food, boolean the_pfx)
 staticfn void
 choke(struct obj *food)
 {
+    if (tears_ward())
+        return;
     /* only happens if you were satiated */
     if (u.uhs != SATIATED) {
         if (!food || food->otyp != AMULET_OF_STRANGULATION)
@@ -845,7 +853,7 @@ cprefx(int pm)
     }
 
     if (flesh_petrifies(&mons[pm])) {
-        if (!Stone_resistance
+        if (!Stone_resistance && !tears_ward()
             && !(poly_when_stoned(gy.youmonst.data)
                  && polymon(PM_STONE_GOLEM))) {
             /* if food was a tin, use it up early to keep it out of bones */
@@ -2035,8 +2043,9 @@ eatcorpse(struct obj *otmp)
         ; /* we've already delivered a message; don't add "it tastes okay" */
     } else if (is_demon(&mons[mnum])) {
         ; /* cprefx says this meal is fatal */
-    } else {
-        /* yummy is always False for omnivores, palatable always True */
+    } else if (!studying_essence) {
+        /* yummy is always False for omnivores, palatable always True.
+           #study skips this taste line; the effects above still run. */
         boolean yummy = (vegan(&mons[mnum])
                             ? (!carnivorous(gy.youmonst.data)
                                && herbivorous(gy.youmonst.data))
@@ -2448,6 +2457,8 @@ eataccessory(struct obj *otmp)
         case AMULET_OF_RESTFUL_SLEEP: { /* another bad idea! */
             long newnap = (long) rnd(100), oldnap = (HSleepy & TIMEOUT);
 
+            if (tears_ward())
+                break;
             if (!(HSleepy & FROMOUTSIDE))
                 accessory_has_effect(otmp);
             HSleepy |= FROMOUTSIDE;
@@ -2862,6 +2873,54 @@ doeat_nonfood(struct obj *otmp)
     return ECMD_TIME;
 }
 
+/* #study an essence: the same corpse effects as eating, no meal and no food. */
+int
+study_essence(struct obj *otmp)
+{
+    struct obj *saved_tin;
+    int tmp;
+
+    saved_tin = svc.context.tin.tin;
+    svc.context.tin.tin = (struct obj *) 0;
+    svc.context.victual.piece = otmp;
+    svc.context.victual.o_id = otmp->o_id;
+    svc.context.victual.usedtime = 0;
+    svc.context.victual.reqtime = 1;
+    svc.context.victual.nmod = 0; /* no nutrition */
+    svc.context.victual.canchoke = FALSE;
+    svc.context.victual.eating = 1;
+    svc.context.victual.fullwarn = svc.context.victual.doreset = 0;
+
+    studying_essence = TRUE;
+    tmp = eatcorpse(otmp);
+    studying_essence = FALSE;
+
+    /* Taint already used one up. Do not feed, and do not finish a meal. */
+    if (tmp == 2 || !svc.context.victual.piece) {
+        svc.context.tin.tin = saved_tin;
+        if (tmp == 2)
+            svc.context.victual = zero_victual;
+        return ECMD_TIME;
+    }
+
+    cprefx(svc.context.victual.piece->corpsenm);
+    if (!svc.context.victual.piece || !svc.context.victual.eating) {
+        /* Fatal meal that was lifesaved, or a Rider corpse that revived. */
+        svc.context.tin.tin = saved_tin;
+        return ECMD_TIME;
+    }
+    cpostfx(svc.context.victual.piece->corpsenm);
+    if (svc.context.victual.piece) {
+        if (carried(svc.context.victual.piece))
+            useup(svc.context.victual.piece);
+        else
+            useupf(svc.context.victual.piece, 1L);
+    }
+    svc.context.victual = zero_victual;
+    svc.context.tin.tin = saved_tin;
+    return ECMD_TIME;
+}
+
 /* the #eat command */
 int
 doeat(void)
@@ -2884,6 +2943,10 @@ doeat(void)
     }
     if (!(otmp = floorfood("eat", 0)))
         return ECMD_OK;
+    if (is_essence(otmp)) {
+        pline("It would not be right to consume this essence.");
+        return ECMD_OK;
+    }
     if (lots_wife_statue(otmp)) {
         pline("You lick the statue. It tastes of salt.");
         return ECMD_TIME;
@@ -3518,6 +3581,8 @@ newuhs(boolean incr)
                 newuhs(FALSE);
                 return;
             }
+            if (tears_ward())
+                return;
             u.uhs = STARVED;
             disp.botl = TRUE;
             bot();
@@ -3585,7 +3650,7 @@ newuhs(boolean incr)
         u.uhs = newhs;
         disp.botl = TRUE;
         bot();
-        if ((Upolyd ? u.mh : u.uhp) < 1) {
+        if ((Upolyd ? u.mh : u.uhp) < 1 && !tears_ward()) {
             You("die from hunger and exhaustion.");
             svk.killer.format = KILLED_BY;
             Strcpy(svk.killer.name, "exhaustion");
@@ -4184,7 +4249,7 @@ docook(void)
         otmp = splitobj(otmp, 1L);
     You("start cooking %s.", yname(otmp));
     cook_oid = otmp->o_id;
-    nomul(-3);
+    action_nomul(-3);
     gm.multi_reason = "cooking";
     gn.nomovemsg = cook_nomove;
     ga.afternmv = finish_cooking;

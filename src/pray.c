@@ -1840,7 +1840,7 @@ dopray(void)
     }
 
     
-    nomul(-3);
+    action_nomul(-3);
     gm.multi_reason = "praying";
     gn.nomovemsg = "You finish your prayer.";
     ga.afternmv = prayer_done;

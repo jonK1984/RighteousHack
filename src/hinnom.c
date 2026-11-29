@@ -1352,6 +1352,7 @@ give_tears(void)
     if (!otmp)
         return;
     bless(otmp);
+    otmp->spe = 3; /* 3/3 charges */
     otmp->dknown = otmp->known = otmp->bknown = 1;
     (void) hold_another_object(otmp, "Oops!  %s to the floor!",
                                The(aobjnam(otmp, "slip")),

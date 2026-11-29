@@ -1110,6 +1110,10 @@ mksobj_init(struct obj **obj, boolean artif)
         if (otmp->otyp != SCR_MAIL)
 #endif
             blessorcurse(otmp, 4);
+        if (otmp->otyp == POT_TEARS_OF_CHILDREN) {
+            otmp->spe = 3; /* 3/3; the vial is not a random elixir */
+            otmp->known = 1;
+        }
         break;
     case SPBOOK_CLASS:
         otmp->spestudied = 0;

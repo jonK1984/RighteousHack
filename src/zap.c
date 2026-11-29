@@ -4526,6 +4526,8 @@ zhitu(
     /* A monster's ray or breath. The hero's own zap is not mon_moving. */
     if (svc.context.mon_moving && fear_protected())
         return;
+    if (tears_ward())
+        return;
     switch (abstyp % 10) {
     case ZT_MAGIC_MISSILE:
         if (Antimagic) {

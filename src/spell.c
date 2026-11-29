@@ -250,7 +250,7 @@ learn(void)
         (void) confused_book(book);
         svc.context.spbook.book = 0; /* no longer studying */
         svc.context.spbook.o_id = 0;
-        nomul(svc.context.spbook.delay); /* remaining delay is uninterrupted */
+        action_nomul(svc.context.spbook.delay); /* remaining delay is uninterrupted */
         gm.multi_reason = "reading a book";
         gn.nomovemsg = 0;
         svc.context.spbook.delay = 0;
@@ -493,7 +493,7 @@ study_book(struct obj *spellbook)
         if (booktype != SPE_FINGER_OF_DEATH && too_hard) {
             boolean gone = cursed_book(spellbook);
 
-            nomul(svc.context.spbook.delay); /* study time */
+            action_nomul(svc.context.spbook.delay); /* study time */
             gm.multi_reason = "reading a book";
             gn.nomovemsg = 0;
             svc.context.spbook.delay = 0;
@@ -509,7 +509,7 @@ study_book(struct obj *spellbook)
             if (!confused_book(spellbook)) {
                 spellbook->in_use = FALSE;
             }
-            nomul(svc.context.spbook.delay);
+            action_nomul(svc.context.spbook.delay);
             gm.multi_reason = "reading a book";
             gn.nomovemsg = 0;
             svc.context.spbook.delay = 0;

@@ -1083,7 +1083,7 @@ Amulet_on(struct obj *amul)
     }
     case AMULET_OF_STRANGULATION:
         /* note: might already be Strangled (via #wizintrinsic) */
-        if (can_be_strangled(&gy.youmonst) && !Strangled) {
+        if (can_be_strangled(&gy.youmonst) && !Strangled && !tears_ward()) {
             makeknown(AMULET_OF_STRANGULATION);
             Strangled = 6L;
             disp.botl = TRUE;
@@ -1095,6 +1095,8 @@ Amulet_on(struct obj *amul)
     case AMULET_OF_RESTFUL_SLEEP: {
         long newnap = (long) rnd(98) + 2L, oldnap = (HSleepy & TIMEOUT);
 
+        if (tears_ward())
+            break;
         if (newnap < oldnap || oldnap == 0L)
             /* avoid clobbering FROMOUTSIDE bit, which might have
                gotten set by previously eating one of these amulets */
@@ -1976,7 +1978,7 @@ armoroff(struct obj *otmp)
     /* this used to make assumptions about which types of armor had
        delays and which didn't; now both are handled for all types */
     if (delay) {
-        nomul(delay);
+        action_nomul(delay);
         gm.multi_reason = "disrobing";
         switch (objects[otmp->otyp].oc_armcat) {
         case ARM_SUIT:
@@ -2442,7 +2444,7 @@ accessory_or_armor_on(struct obj *obj)
 
         delay = -objects[obj->otyp].oc_delay;
         if (delay) {
-            nomul(delay);
+            action_nomul(delay);
             gm.multi_reason = "dressing up";
             gn.nomovemsg = "You finish your dressing maneuver.";
         } else {
